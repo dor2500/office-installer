@@ -15,7 +15,7 @@ Open **PowerShell as administrator** and paste:
 irm https://raw.githubusercontent.com/dor2500/office-installer/main/install.ps1 | iex
 ```
 
-You need your own Office license or product key. This tool runs Microsoft's setup; it does not activate Office.
+You need your own Office license or product key. This tool runs Microsoft's setup; it does not activate Office. The **Activate with my license** button opens Microsoft's activation guide.
 
 ## What you can choose
 
@@ -36,6 +36,15 @@ You need your own Office license or product key. This tool runs Microsoft's setu
 The panel on the right always shows what is about to be installed. If something is missing, it says what, and the install button waits. The window follows your Windows light or dark theme.
 
 ![Installation in progress with the log open](docs/screenshots/installing.png)
+
+## Hebrew and English
+
+The window opens in Hebrew when Windows is in Hebrew, and in English otherwise. Switch at any time with the button at the top of the summary panel; your choices stay as they were.
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/hebrew-light.png">
+  <img alt="The same window in Hebrew, laid out right to left" src="docs/screenshots/hebrew-dark.png">
+</picture>
 
 ## Where the files come from
 
@@ -61,6 +70,7 @@ Versions marked "Support ended" no longer get security updates.
 - `src/OfficeCatalog.ps1`: versions, editions, apps, add-ons, channels and languages
 - `src/ConfigGenerator.ps1`: writes `configuration.xml` (2013 and later) and `config.xml` (2007 and 2010)
 - `src/DeploymentEngine.ps1`: downloads, checks and runs Microsoft's setup
+- `src/Strings.ps1`: the Hebrew texts, keyed by the English ones
 - `src/MainWindow.xaml`, `src/GuiController.ps1`: the window and its behaviour
 - `docs/capture-screenshots.ps1`: regenerates the pictures on this page
 

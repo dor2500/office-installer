@@ -21,6 +21,7 @@ Assert-True ($bundle -notmatch '[^\x00-\x7F]') 'install.ps1 is pure ASCII'
 . ([scriptblock]::Create($bundle.Substring(0, $bundle.LastIndexOf($launch))))
 
 function Test-IsAdministrator { return $true }
+function Get-OfficeInstallerDefaultLanguage { return 'en' }
 $script:LegacyCopy = ''
 function Find-LegacyOfficeSource { param($VersionId, $Folders) return $script:LegacyCopy }
 function Invoke-OfficeDeployment {
@@ -33,6 +34,22 @@ function Invoke-OfficeDeployment {
 }
 
 Write-Host 'Running GUI tests...' -ForegroundColor Cyan
+
+# Every text the user can see needs a Hebrew version
+$hebrew = Get-OfficeInstallerHebrew
+$needed = @()
+[xml]$layout = $EmbeddedMainWindowXaml
+foreach ($name in 'Text', 'Content', 'Header', 'Tag', 'ToolTip', 'AutomationProperties.Name') {
+    $needed += $layout.SelectNodes("//@*[name()='$name']") | ForEach-Object { $_.Value } | Where-Object { $_ -notmatch '^\{' }
+}
+$ast = [System.Management.Automation.Language.Parser]::ParseInput($bundle, [ref]$null, [ref]$null)
+$needed += $ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.CommandAst] -and $n.CommandElements[0].Extent.Text -in '$t', '$ask' }, $true) |
+    ForEach-Object { $_.FindAll({ param($n) $n -is [System.Management.Automation.Language.StringConstantExpressionAst] -and $n.StringConstantType -ne 'BareWord' }, $true) } | ForEach-Object { $_.Value }
+$needed += (Get-OfficeLanguagesCatalog).Name + (Get-OfficeUpdateChannels).Name
+$same = ', ', 'Dark', 'Question', 'Warning', 'he', 'Office 2024', 'Install Office 2024', '2 selected', 'XXXXX-XXXXX-XXXXX-XXXXX-XXXXX'
+$missing = @($needed | Sort-Object -Unique | Where-Object { $_ -notin $same -and -not $hebrew.ContainsKey($_) })
+Assert-True ($needed.Count -gt 100 -and $missing.Count -eq 0) "Every text has a Hebrew version$(if ($missing) { ': missing ' + ($missing -join ' | ') })"
+Assert-True ((ConvertTo-OfficeInstallerText -Message 'There is no setup.exe in D:\x.' -Strings $hebrew) -match '[\u0590-\u05FF].*D:\\x') 'Engine messages are translated with their values'
 Start-OfficeInstallerGui -XamlContent $EmbeddedMainWindowXaml -OnLoaded {
     param($window, $controls, $state)
 
@@ -62,8 +79,8 @@ Start-OfficeInstallerGui -XamlContent $EmbeddedMainWindowXaml -OnLoaded {
         $doc = & $xml
         Assert-True ($doc.Configuration.Add.Product.ID -eq 'ProPlus2024Volume') 'Opens on Office 2024'
         Assert-True (($doc.Configuration.Add.Product.Language.ID -join ',') -eq 'he-il,en-us') 'Hebrew comes first by default'
-        $hebrew = -join [char[]](0x5E2, 0x5D1, 0x5E8, 0x5D9, 0x5EA)
-        Assert-True ($state.LangCheckBoxes['he-il'].Tag.NativeName -eq $hebrew) 'Native language names survive bundling'
+        $nativeName = -join [char[]](0x5E2, 0x5D1, 0x5E8, 0x5D9, 0x5EA)
+        Assert-True ($state.LangCheckBoxes['he-il'].Tag.NativeName -eq $nativeName) 'Native language names survive bundling'
 
         $controls.CmbPrimaryLang.SelectedIndex = 1
         Assert-True (((& $xml).Configuration.Add.Product.Language.ID -join ',') -eq 'en-us,he-il') 'Display language moves to the front'
@@ -99,6 +116,9 @@ Start-OfficeInstallerGui -XamlContent $EmbeddedMainWindowXaml -OnLoaded {
                 $controls.CmbEdition.SelectedIndex = $e
                 $ed = $controls.CmbEdition.SelectedItem
                 $c = (& $xml).Configuration
+                foreach ($box in $controls.CmbEdition, $controls.CmbChannel, $controls.CmbVisio, $controls.CmbProject) {
+                    $ok = $ok -and @($box.Items | Where-Object { -not $_.Label }).Count -eq 0
+                }
                 if ($ver.Engine -eq 'MSI') { $ok = $ok -and $c.Product -eq $ed.ProductId }
                 else {
                     if ($controls.CmbVisio.Items.Count -gt 1) { $controls.CmbVisio.SelectedIndex = 1 }
@@ -126,6 +146,23 @@ Start-OfficeInstallerGui -XamlContent $EmbeddedMainWindowXaml -OnLoaded {
         $before = $window.Resources['Canvas'].Color
         & $click $controls.BtnTheme
         Assert-True ($window.Resources['Canvas'].Color -ne $before) 'Theme button switches colours'
+
+        $fileBefore = $controls.TxtXmlPreview.Text
+        $controls.LstVersion.SelectedIndex = 0
+        $controls.CmbChannel.SelectedIndex = 1
+        & $click $controls.BtnLanguage
+        Assert-True ($controls.RootGrid.FlowDirection -eq 'RightToLeft' -and $controls.TabApps.Header -match '[\u0590-\u05FF]' -and $controls.BtnInstall.Content -match '[\u0590-\u05FF]') 'Hebrew turns the window right to left'
+        Assert-True ($controls.LstVersion.SelectedIndex -eq 0 -and (& $xml).Configuration.Add.Channel -eq 'MonthlyEnterprise') 'Switching language keeps the choices'
+        & $click $controls.BtnReset
+        Assert-True ($controls.TxtXmlPreview.Text -eq $fileBefore) 'The configuration file is the same in Hebrew'
+        & $click $controls.BtnAppsNone
+        Assert-True ($controls.TxtStatus.Text -eq $hebrew['Choose at least one app.']) 'Problems are explained in Hebrew'
+        & $click $controls.BtnReset
+        & $click $controls.BtnLanguage
+        Assert-True ($controls.RootGrid.FlowDirection -eq 'LeftToRight' -and $controls.TabApps.Header -eq 'Apps') 'English comes back'
+
+        & $click $controls.BtnRansomware
+        Assert-True ($controls.LicensePanel.Visibility -eq 'Collapsed') 'The license note can be dismissed'
 
         & $click $controls.BtnInstall
         Assert-True ($state.IsRunning -and -not $controls.BtnInstall.IsEnabled -and $controls.Progress.Visibility -eq 'Visible') 'Install shows progress and locks the button'

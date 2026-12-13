@@ -84,6 +84,7 @@ function Start-OfficeInstallerGui {
     $versions = Get-OfficeVersionsCatalog
     $apps = Get-OfficeAppsCatalog
     $languages = Get-OfficeLanguagesCatalog
+    $channels = Get-OfficeUpdateChannels
 
     $state = [hashtable]::Synchronized(@{
         AppCheckBoxes  = [ordered]@{}
@@ -97,10 +98,97 @@ function Start-OfficeInstallerGui {
         Completed      = $false
         Mode           = ''
         Started        = $null
+        Lang           = (Get-OfficeInstallerDefaultLanguage)
+        LegacyFound    = $false
         Job            = $null
     })
 
     $brushes = [System.Windows.Media.BrushConverter]::new()
+
+    #region Language
+    $hebrew = Get-OfficeInstallerHebrew
+    $t = {
+        param([string]$Key)
+        $text = if ($state.Lang -eq 'he' -and $hebrew.ContainsKey($Key)) { $hebrew[$Key] } else { $Key }
+        if ($args.Count -eq 0) { return $text }
+        $values = if ($state.Lang -eq 'he') { @($args | ForEach-Object { if ("$_" -match '^[\x21-\x7E]') { Format-LeftToRight "$_" } else { "$_" } }) } else { $args }
+        return $text -f $values
+    }
+    $tMessage = {
+        param([string]$Message)
+        if ($state.Lang -eq 'he') { ConvertTo-OfficeInstallerText -Message $Message -Strings $hebrew } else { $Message }
+    }
+    $ask = {
+        param([string]$Text, [string]$Icon)
+        $options = if ($state.Lang -eq 'he') { 'RightAlign, RtlReading' } else { 'None' }
+        [System.Windows.MessageBox]::Show($window, (& $t $Text), (& $t 'Office Installer'), 'YesNo', $Icon, 'No', $options) -eq 'Yes'
+    }
+
+    # Remembers every fixed English text in the window, so it can be shown in either language
+    $texts = [System.Collections.ArrayList]::new()
+    $collectTexts = {
+        param($Element)
+        $automation = [System.Windows.Automation.AutomationProperties]::NameProperty
+        foreach ($property in 'Text', 'Content', 'Header', 'Tag', 'ToolTip') {
+            if ($Element.PSObject.Properties[$property] -and $Element.$property -is [string] -and $hebrew.ContainsKey($Element.$property)) {
+                [void]$texts.Add(@{ Element = $Element; Property = $property; English = $Element.$property })
+            }
+        }
+        $name = $Element.GetValue($automation)
+        if ($name -and $hebrew.ContainsKey($name)) { [void]$texts.Add(@{ Element = $Element; Property = $automation; English = $name }) }
+        foreach ($child in [System.Windows.LogicalTreeHelper]::GetChildren($Element)) {
+            if ($child -is [System.Windows.DependencyObject]) { & $collectTexts $child }
+        }
+    }
+
+    $applyLanguage = {
+        $rtlMark = if ($state.Lang -eq 'he') { [string][char]0x202B } else { '' } # word order in the left-to-right title bar
+        $window.Title = $rtlMark + (& $t 'Office Installer')
+        # On the content, not the window: the native title bar then stays a normal one
+        $controls.RootGrid.FlowDirection = if ($state.Lang -eq 'he') { 'RightToLeft' } else { 'LeftToRight' }
+        foreach ($entry in $texts) {
+            $text = & $t $entry.English
+            if ($entry.Property -is [string]) { $entry.Element.($entry.Property) = $text }
+            else { $entry.Element.SetValue($entry.Property, $text) }
+        }
+        $controls.BtnLanguage.Content = if ($state.Lang -eq 'he') { 'English' } else { -join [char[]](0x5E2, 0x5D1, 0x5E8, 0x5D9, 0x5EA) }
+        $controls.BtnTheme.Content = & $t $(if ($state.Dark) { 'Light theme' } else { 'Dark theme' })
+
+        # List entries: translate the label, then redraw without losing the choice
+        foreach ($v in $versions) {
+            $v.SupportText = if ($v.SupportEnds) { & $t $(if ($v.SupportEnded) { 'Support ended {0}' } else { 'Supported to {0}' }) $v.SupportEnds.Substring(0, 4) } else { & $t 'Subscription' }
+        }
+        foreach ($item in @($versions.Editions) + @($versions.VisioOptions) + @($versions.ProjectOptions) + @($languages) + @($channels)) {
+            $label = & $t $item.Name
+            if ($state.Lang -eq 'he' -and $label -eq $item.Name) { $label = Format-LeftToRight $label }
+            $item | Add-Member -NotePropertyName Label -NotePropertyValue $label -Force
+        }
+        $wasSuspended = $state.Suspend
+        $state.Suspend = $true
+        foreach ($list in 'LstVersion', 'CmbEdition', 'CmbChannel', 'CmbVisio', 'CmbProject', 'CmbPrimaryLang') {
+            $index = $controls[$list].SelectedIndex
+            $controls[$list].SelectedIndex = -1
+            $controls[$list].Items.Refresh()
+            $controls[$list].SelectedIndex = $index
+        }
+        $state.Suspend = $wasSuspended
+        if ($controls.LstVersion.SelectedItem) {
+            if ($controls.LstVersion.SelectedItem.Engine -eq 'MSI') { & $showLegacyText }
+            & $refreshPreview
+        }
+    }
+    $controls.BtnLanguage.Add_Click({
+        $state.Lang = if ($state.Lang -eq 'he') { 'en' } else { 'he' }
+        & $applyLanguage
+    })
+    #endregion
+
+    #region License
+    $controls.BtnActivate.Add_Click({
+        Start-Process 'https://support.microsoft.com/office/activate-office-5bd38f38-db92-448b-a982-ad170b1e187e'
+    })
+    $controls.BtnRansomware.Add_Click({ $controls.LicensePanel.Visibility = 'Collapsed' })
+    #endregion
 
     #region Theme
     $applyTheme = {
@@ -108,7 +196,7 @@ function Start-OfficeInstallerGui {
         foreach ($key in $palette.Keys) {
             $window.Resources[$key] = $brushes.ConvertFromString($palette[$key])
         }
-        $controls.BtnTheme.Content = if ($state.Dark) { 'Light theme' } else { 'Dark theme' }
+        $controls.BtnTheme.Content = & $t $(if ($state.Dark) { 'Light theme' } else { 'Dark theme' })
         Set-WindowTitleBarTheme -Window $window -Dark $state.Dark
     }
     $controls.BtnTheme.Add_Click({
@@ -127,7 +215,7 @@ function Start-OfficeInstallerGui {
     }
     $appendLog = {
         param([string]$Msg)
-        $controls.TxtLog.AppendText("[$((Get-Date).ToString('HH:mm:ss'))] $Msg`r`n")
+        $controls.TxtLog.AppendText("[$((Get-Date).ToString('HH:mm:ss'))] $(& $tMessage $Msg)`r`n")
         $controls.TxtLog.ScrollToEnd()
     }
     #endregion
@@ -148,26 +236,24 @@ function Start-OfficeInstallerGui {
             $window.Close()
         }
         catch {
-            & $setStatus 'Windows did not grant administrator rights. Nothing has changed.' 'Warn'
+            & $setStatus (& $t 'Windows did not grant administrator rights. Nothing has changed.') 'Warn'
         }
     })
     #endregion
 
     #region Fill lists
     foreach ($v in $versions) {
-        $text = 'Subscription'
         $ended = $false
         if ($v.SupportEnds) {
             $end = [datetime]::ParseExact($v.SupportEnds, 'yyyy-MM-dd', [cultureinfo]::InvariantCulture)
             $ended = $end -lt (Get-Date)
-            $text = if ($ended) { "Support ended $($end.Year)" } else { "Supported to $($end.Year)" }
         }
-        $v | Add-Member -NotePropertyName SupportText -NotePropertyValue $text -Force
+        $v | Add-Member -NotePropertyName SupportText -NotePropertyValue '' -Force
         $v | Add-Member -NotePropertyName SupportEnded -NotePropertyValue $ended -Force
         [void]$controls.LstVersion.Items.Add($v)
     }
     foreach ($name in 'CmbEdition', 'CmbChannel', 'CmbVisio', 'CmbProject', 'CmbPrimaryLang') {
-        $controls[$name].DisplayMemberPath = 'Name'
+        $controls[$name].DisplayMemberPath = 'Label'
     }
 
     foreach ($app in $apps) {
@@ -270,7 +356,7 @@ function Start-OfficeInstallerGui {
         $problem = & $getProblem
         $controls.BtnInstall.IsEnabled = -not $problem
         $controls.BtnDownloadOnly.IsEnabled = (-not $problem -and $controls.LstVersion.SelectedItem.Engine -ne 'MSI')
-        & $setStatus $problem 'Warn'
+        & $setStatus $(if ($problem) { & $t $problem }) 'Warn'
     }
 
     $refreshPreview = {
@@ -289,11 +375,11 @@ function Start-OfficeInstallerGui {
         elseif ($picked.Count -gt 0) { $controls.CmbPrimaryLang.SelectedIndex = 0 }
         $controls.CmbPrimaryLang.IsEnabled = $picked.Count -gt 0
         $state.Suspend = $false
-        $controls.TxtLangCount.Text = "$($picked.Count) selected"
+        $controls.TxtLangCount.Text = & $t '{0} selected' $picked.Count
 
         $controls.SumVersion.Text = $ver.ProductName
-        $bits = if ($controls.RbArch32.IsChecked) { '32-bit' } else { '64-bit' }
-        $controls.SumEdition.Text = if ($ver.Engine -eq 'MSI') { $ed.Name } else { "$($ed.Name), $bits" }
+        $bits = & $t $(if ($controls.RbArch32.IsChecked) { '32-bit' } else { '64-bit' })
+        $controls.SumEdition.Text = if ($ver.Engine -eq 'MSI') { $ed.Label } else { "$($ed.Label), $bits" }
 
         $controls.SumApps.Children.Clear()
         $selectedApps = @(& $getSelectedApps)
@@ -316,23 +402,23 @@ function Start-OfficeInstallerGui {
             [void]$controls.SumApps.Children.Add($chip)
         }
 
-        $langNames = @(& $getSelectedLanguages | ForEach-Object { $_.Name })
-        $controls.SumLanguages.Text = if ($langNames.Count -eq 0) { 'No language yet' }
+        $langNames = @(& $getSelectedLanguages | ForEach-Object { $_.Label })
+        $controls.SumLanguages.Text = if ($langNames.Count -eq 0) { & $t 'No language yet' }
             elseif ($langNames.Count -le 4) { $langNames -join ', ' }
-            else { "$(($langNames | Select-Object -First 3) -join ', ') and $($langNames.Count - 3) more" }
+            else { & $t '{0} and {1} more' (($langNames | Select-Object -First 3) -join ', ') ($langNames.Count - 3) }
 
         $addOns = @()
         if ($ver.Engine -ne 'MSI') {
             foreach ($box in $controls.CmbVisio, $controls.CmbProject) {
-                if ($box.SelectedItem -and $box.SelectedItem.ProductId) { $addOns += $box.SelectedItem.Name }
+                if ($box.SelectedItem -and $box.SelectedItem.ProductId) { $addOns += $box.SelectedItem.Label }
             }
         }
-        $controls.SumAddOns.Text = if ($addOns) { "With $($addOns -join ' and ')" } else { '' }
+        $controls.SumAddOns.Text = if ($addOns) { & $t 'With {0}' ($addOns -join (& $t ' and ')) } else { '' }
         $controls.SumAddOns.Visibility = if ($addOns) { 'Visible' } else { 'Collapsed' }
 
-        $controls.SumSupport.Text = "Microsoft no longer sends security updates for $($ver.ProductName)."
+        $controls.SumSupport.Text = & $t 'Microsoft no longer sends security updates for {0}.' $ver.ProductName
         $controls.SumSupport.Visibility = if ($ver.SupportEnded) { 'Visible' } else { 'Collapsed' }
-        $controls.BtnInstall.Content = "Install $($ver.ProductName)"
+        $controls.BtnInstall.Content = & $t 'Install {0}' $ver.ProductName
 
         $controls.TxtXmlPreview.Text = & $buildXmlFromUi
         & $refreshActions
@@ -344,14 +430,19 @@ function Start-OfficeInstallerGui {
         $ver = $controls.LstVersion.SelectedItem
         $window.Cursor = [System.Windows.Input.Cursors]::Wait
         try { $found = Find-LegacyOfficeSource -VersionId $ver.Id } finally { $window.Cursor = $null }
+        $state.LegacyFound = [bool]$found
         $controls.TxtMsiPath.Text = $found
-        if ($found) {
-            $controls.MsiTitle.Text = "Found your copy of $($ver.ProductName)"
-            $controls.MsiHint.Text = 'Setup will run from here. You can choose a different one.'
+        & $showLegacyText
+    }
+    $showLegacyText = {
+        $name = $controls.LstVersion.SelectedItem.ProductName
+        if ($state.LegacyFound) {
+            $controls.MsiTitle.Text = & $t 'Found your copy of {0}' $name
+            $controls.MsiHint.Text = & $t 'Setup will run from here. You can choose a different one.'
         }
         else {
-            $controls.MsiTitle.Text = "$($ver.ProductName) installs from your own copy"
-            $controls.MsiHint.Text = 'Microsoft no longer offers it for download. Insert the disc, or put the ISO in Downloads, then search again.'
+            $controls.MsiTitle.Text = & $t '{0} installs from your own copy' $name
+            $controls.MsiHint.Text = & $t 'Microsoft no longer offers it for download. Insert the disc, or put the ISO in Downloads, then search again.'
         }
     }
     $controls.BtnFindMsi.Add_Click({ & $findLegacyCopy })
@@ -380,7 +471,8 @@ function Start-OfficeInstallerGui {
         }
         $wasSuspended = $state.Suspend
         $state.Suspend = $true
-        & $fillCombo $controls.CmbChannel @(Get-OfficeEditionChannels -Engine $ver.Engine -Edition $ed) $ed.Channel 'Id'
+        $offered = @(Get-OfficeEditionChannels -Engine $ver.Engine -Edition $ed | ForEach-Object { $_.Id })
+        & $fillCombo $controls.CmbChannel @($channels | Where-Object { $offered -contains $_.Id }) $ed.Channel 'Id'
         $controls.CmbChannel.IsEnabled = $controls.CmbChannel.Items.Count -gt 1
 
         $visio = $controls.CmbVisio.SelectedItem
@@ -392,6 +484,7 @@ function Start-OfficeInstallerGui {
     }
 
     $controls.LstVersion.Add_SelectionChanged({
+        if ($state.Suspend) { return }
         $ver = $controls.LstVersion.SelectedItem
         if (-not $ver) { return }
 
@@ -427,7 +520,7 @@ function Start-OfficeInstallerGui {
         $q = $controls.TxtLangSearch.Text.Trim().ToLowerInvariant()
         $shown = 0
         foreach ($cb in $state.LangCheckBoxes.Values) {
-            $haystack = "$($cb.Tag.Name) $($cb.Tag.NativeName) $($cb.Tag.Code)".ToLowerInvariant()
+            $haystack = "$($cb.Tag.Name) $($cb.Tag.Label) $($cb.Tag.NativeName) $($cb.Tag.Code)".ToLowerInvariant()
             $match = -not $q -or $haystack.Contains($q)
             $cb.Visibility = if ($match) { 'Visible' } else { 'Collapsed' }
             if ($match) { $shown++ }
@@ -471,13 +564,13 @@ function Start-OfficeInstallerGui {
 
     $controls.BtnBrowseMsi.Add_Click({
         $dlg = [Microsoft.Win32.OpenFileDialog]::new()
-        $dlg.Filter = 'Office disc image or setup|*.iso;setup.exe'
-        $dlg.Title = 'Choose your Office ISO or setup.exe'
+        $dlg.Filter = "$(& $t 'Office disc image or setup')|*.iso;setup.exe"
+        $dlg.Title = & $t 'Choose your Office ISO or setup.exe'
         if ($dlg.ShowDialog($window) -eq $true) { $controls.TxtMsiPath.Text = $dlg.FileName }
     })
     $controls.BtnBrowseSource.Add_Click({
         $dlg = [System.Windows.Forms.FolderBrowserDialog]::new()
-        $dlg.Description = 'Choose a folder for the Office installation files'
+        $dlg.Description = & $t 'Choose a folder for the Office installation files'
         if ($dlg.ShowDialog() -eq 'OK') { $controls.TxtSourcePath.Text = $dlg.SelectedPath }
         $dlg.Dispose()
     })
@@ -485,17 +578,17 @@ function Start-OfficeInstallerGui {
     $controls.BtnCopyXml.Add_Click({
         try {
             [System.Windows.Clipboard]::SetText($controls.TxtXmlPreview.Text)
-            & $setStatus 'Configuration file copied.' 'Good'
+            & $setStatus (& $t 'Configuration file copied.') 'Good'
         }
-        catch { & $setStatus 'Another program is using the clipboard. Try again.' 'Warn' }
+        catch { & $setStatus (& $t 'Another program is using the clipboard. Try again.') 'Warn' }
     })
     $controls.BtnExportXml.Add_Click({
         $dlg = [Microsoft.Win32.SaveFileDialog]::new()
         $dlg.FileName = 'configuration.xml'
-        $dlg.Filter = 'XML files (*.xml)|*.xml'
+        $dlg.Filter = "$(& $t 'XML files') (*.xml)|*.xml"
         if ($dlg.ShowDialog($window) -eq $true) {
             [System.IO.File]::WriteAllText($dlg.FileName, (& $buildXmlFromUi), [System.Text.UTF8Encoding]::new($false))
-            & $setStatus "Saved to $($dlg.FileName)" 'Good'
+            & $setStatus (& $t 'Saved to {0}' $dlg.FileName) 'Good'
         }
     })
     $controls.BtnClearLog.Add_Click({ $controls.TxtLog.Clear() })
@@ -509,8 +602,9 @@ function Start-OfficeInstallerGui {
 
         if (-not $state.Completed) {
             $elapsed = (Get-Date) - $state.Started
-            $verb = if ($state.Mode -eq 'Download') { 'Downloading' } else { 'Installing' }
-            & $setStatus ('{0}, {1}:{2:00} so far. Keep this window open.' -f $verb, [int][Math]::Floor($elapsed.TotalMinutes), $elapsed.Seconds) 'Ink'
+            $clock = '{0}:{1:00}' -f [int][Math]::Floor($elapsed.TotalMinutes), $elapsed.Seconds
+            $key = if ($state.Mode -eq 'Download') { 'Downloading, {0} so far. Keep this window open.' } else { 'Installing, {0} so far. Keep this window open.' }
+            & $setStatus (& $t $key $clock) 'Ink'
             return
         }
 
@@ -528,21 +622,22 @@ function Start-OfficeInstallerGui {
         & $refreshActions
 
         if ($state.Error) {
-            & $appendLog "Failed: $($state.Error)"
-            & $setStatus $state.Error 'Bad'
+            $reason = & $tMessage $state.Error
+            & $appendLog (& $t 'Failed: {0}' $reason)
+            & $setStatus $reason 'Bad'
         }
         elseif ($state.ExitCode -eq 0) {
             & $appendLog 'Finished.'
-            if ($state.Mode -eq 'Download') { & $setStatus "Downloaded to $($state.DownloadDir)" 'Good' }
-            else { & $setStatus "$($state.ProductName) is installed." 'Good' }
+            if ($state.Mode -eq 'Download') { & $setStatus (& $t 'Downloaded to {0}' $state.DownloadDir) 'Good' }
+            else { & $setStatus (& $t '{0} is installed.' $state.ProductName) 'Good' }
         }
         elseif ($state.ExitCode -eq 3010) {
             & $appendLog 'Finished. Windows needs a restart.'
-            & $setStatus "$($state.ProductName) is installed. Restart Windows to finish." 'Good'
+            & $setStatus (& $t '{0} is installed. Restart Windows to finish.' $state.ProductName) 'Good'
         }
         else {
             & $appendLog "Setup stopped with code $($state.ExitCode)."
-            & $setStatus "Setup stopped with code $($state.ExitCode). The log lists the steps that ran." 'Bad'
+            & $setStatus (& $t 'Setup stopped with code {0}. The log lists the steps that ran.' $state.ExitCode) 'Bad'
         }
         $window.Activate() | Out-Null
     }
@@ -554,12 +649,7 @@ function Start-OfficeInstallerGui {
         $ver = $controls.LstVersion.SelectedItem
 
         if (-not (Test-IsAdministrator)) {
-            $res = [System.Windows.MessageBox]::Show(
-                $window,
-                'This window is not running as administrator, so Windows will ask for permission during setup. Continue?',
-                'Office Installer', 'YesNo', 'Question'
-            )
-            if ($res -ne 'Yes') { return }
+            if (-not (& $ask 'This window is not running as administrator, so Windows will ask for permission during setup. Continue?' 'Question')) { return }
         }
 
         $xml = & $buildXmlFromUi
@@ -631,17 +721,14 @@ function Start-OfficeInstallerGui {
     $window.Add_Closing({
         param($source, $e)
         if (-not $state.IsRunning) { return }
-        $res = [System.Windows.MessageBox]::Show(
-            $window,
-            "Microsoft's setup keeps running in the background if you close this window, but you won't see the result. Close anyway?",
-            'Office Installer', 'YesNo', 'Warning'
-        )
-        if ($res -ne 'Yes') { $e.Cancel = $true }
+        if (-not (& $ask "Microsoft's setup keeps running in the background if you close this window, but you won't see the result. Close anyway?" 'Warning')) { $e.Cancel = $true }
         elseif ($state.Job) { $state.Job.Timer.Stop() }
     })
     #endregion
 
+    & $collectTexts $window
     & $applyTheme
+    & $applyLanguage
     & $resetChoices
 
     if ($OnLoaded) {

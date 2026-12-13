@@ -737,7 +737,7 @@ function Invoke-OfficeDeployment {
 
     if ($Engine -eq 'MSI') {
         if ([string]::IsNullOrWhiteSpace($MsiSetupPath) -or -not (Test-Path $MsiSetupPath)) {
-            throw "Legacy Office 2007/2010 requires a valid path to setup.exe (from your ISO or extracted installer folder)."
+            throw 'There is no file at that path.'
         }
 
         $image = $null
@@ -791,6 +791,244 @@ function Invoke-OfficeDeployment {
     $proc = Start-Process -FilePath $setupExe -ArgumentList "$odtArg `"$configXmlPath`"" -Wait -PassThru
     & $log "Office setup exited with code: $($proc.ExitCode)"
     return $proc.ExitCode
+}
+
+#endregion
+
+#region Strings
+# Strings.ps1
+# Hebrew texts, keyed by the English text they replace. tests/Gui.Tests.ps1 fails when one is missing.
+# {0}, {1} stand for values such as a product name.
+
+function Get-OfficeInstallerHebrew {
+    return @{
+        # Window
+        'Office Installer' = ([regex]::Unescape('\u05d4\u05ea\u05e7\u05e0\u05ea\ Office'))
+        'Which Office do you want to install?' = ([regex]::Unescape('\u05d0\u05d9\u05d6\u05d4\ Office\ \u05dc\u05d4\u05ea\u05e7\u05d9\u05df\?'))
+        'Apps' = ([regex]::Unescape('\u05d0\u05e4\u05dc\u05d9\u05e7\u05e6\u05d9\u05d5\u05ea'))
+        'Languages' = ([regex]::Unescape('\u05e9\u05e4\u05d5\u05ea'))
+        'Options' = ([regex]::Unescape('\u05d0\u05e4\u05e9\u05e8\u05d5\u05d9\u05d5\u05ea'))
+        'Configuration file' = ([regex]::Unescape('\u05e7\u05d5\u05d1\u05e5\ \u05d4\u05d2\u05d3\u05e8\u05d5\u05ea'))
+        'Log' = ([regex]::Unescape('\u05d9\u05d5\u05de\u05df'))
+        'Office version' = ([regex]::Unescape('\u05d2\u05e8\u05e1\u05ea\ Office'))
+
+        # Apps page
+        'Edition' = ([regex]::Unescape('\u05de\u05d4\u05d3\u05d5\u05e8\u05d4'))
+        'Update channel' = ([regex]::Unescape('\u05e2\u05e8\u05d5\u05e5\ \u05e2\u05d3\u05db\u05d5\u05e0\u05d9\u05dd'))
+        'Not used by this version' = ([regex]::Unescape('\u05dc\u05d0\ \u05e8\u05dc\u05d5\u05d5\u05e0\u05d8\u05d9\ \u05dc\u05d2\u05e8\u05e1\u05d4\ \u05d4\u05d6\u05d5'))
+        'Architecture' = ([regex]::Unescape('\u05d0\u05e8\u05db\u05d9\u05d8\u05e7\u05d8\u05d5\u05e8\u05d4'))
+        '64-bit' = ([regex]::Unescape('64\ \u05d1\u05d9\u05d8'))
+        '32-bit' = ([regex]::Unescape('32\ \u05d1\u05d9\u05d8'))
+        'Choose your apps' = ([regex]::Unescape('\u05d0\u05d9\u05dc\u05d5\ \u05d0\u05e4\u05dc\u05d9\u05e7\u05e6\u05d9\u05d5\u05ea\ \u05dc\u05d4\u05ea\u05e7\u05d9\u05df\?'))
+        'Core apps' = ([regex]::Unescape('\u05d0\u05e4\u05dc\u05d9\u05e7\u05e6\u05d9\u05d5\u05ea\ \u05d1\u05e1\u05d9\u05e1'))
+        'Select all' = ([regex]::Unescape('\u05d1\u05d7\u05d9\u05e8\u05ea\ \u05d4\u05db\u05d5\u05dc'))
+        'Clear' = ([regex]::Unescape('\u05e0\u05d9\u05e7\u05d5\u05d9'))
+        'Add Visio' = ([regex]::Unescape('\u05d4\u05d5\u05e1\u05e4\u05ea\ Visio'))
+        'Add Project' = ([regex]::Unescape('\u05d4\u05d5\u05e1\u05e4\u05ea\ Project'))
+        'None' = ([regex]::Unescape('\u05dc\u05dc\u05d0'))
+        'Browse' = ([regex]::Unescape('\u05e2\u05d9\u05d5\u05df'))
+        'Search again' = ([regex]::Unescape('\u05d7\u05d9\u05e4\u05d5\u05e9\ \u05d7\u05d5\u05d6\u05e8'))
+        'ISO file or setup.exe' = ([regex]::Unescape('\u05e7\u05d5\u05d1\u05e5\ ISO\ \u05d0\u05d5\ setup\.exe'))
+        'Path to your ISO file or setup.exe' = ([regex]::Unescape('\u05e0\u05ea\u05d9\u05d1\ \u05dc\u05e7\u05d5\u05d1\u05e5\ ISO\ \u05d0\u05d5\ setup\.exe'))
+        'Found your copy of {0}' = ([regex]::Unescape('\u05e0\u05de\u05e6\u05d0\ \u05d4\u05e2\u05d5\u05ea\u05e7\ \u05e9\u05dc\u05da\ \u05e9\u05dc\ \{0}'))
+        'Setup will run from here. You can choose a different one.' = ([regex]::Unescape('\u05d4\u05d4\u05ea\u05e7\u05e0\u05d4\ \u05ea\u05e8\u05d5\u05e5\ \u05de\u05db\u05d0\u05df\.\ \u05d0\u05e4\u05e9\u05e8\ \u05d2\u05dd\ \u05dc\u05d1\u05d7\u05d5\u05e8\ \u05e2\u05d5\u05ea\u05e7\ \u05d0\u05d7\u05e8\.'))
+        '{0} installs from your own copy' = ([regex]::Unescape('\{0}\ \u05de\u05d5\u05ea\u05e7\u05df\ \u05de\u05e2\u05d5\u05ea\u05e7\ \u05e9\u05d1\u05e8\u05e9\u05d5\u05ea\u05da'))
+        'Microsoft no longer offers it for download. Insert the disc, or put the ISO in Downloads, then search again.' = ([regex]::Unescape('\u05de\u05d9\u05e7\u05e8\u05d5\u05e1\u05d5\u05e4\u05d8\ \u05db\u05d1\u05e8\ \u05dc\u05d0\ \u05de\u05e6\u05d9\u05e2\u05d4\ \u05d0\u05d5\u05ea\u05d5\ \u05dc\u05d4\u05d5\u05e8\u05d3\u05d4\.\ \u05d9\u05e9\ \u05dc\u05d4\u05db\u05e0\u05d9\u05e1\ \u05d0\u05ea\ \u05d4\u05d3\u05d9\u05e1\u05e7\ \u05d0\u05d5\ \u05dc\u05e9\u05d9\u05dd\ \u05d0\u05ea\ \u05e7\u05d5\u05d1\u05e5\ \u05d4-ISO\ \u05d1\u05ea\u05d9\u05e7\u05d9\u05d9\u05ea\ \u05d4\u05d4\u05d5\u05e8\u05d3\u05d5\u05ea,\ \u05d5\u05d0\u05d6\ \u05dc\u05d7\u05e4\u05e9\ \u05e9\u05d5\u05d1\.'))
+        'Choose your Office ISO or setup.exe' = ([regex]::Unescape('\u05d1\u05d7\u05d9\u05e8\u05ea\ \u05e7\u05d5\u05d1\u05e5\ ISO\ \u05d0\u05d5\ setup\.exe\ \u05e9\u05dc\ Office'))
+        'Office disc image or setup' = ([regex]::Unescape('\u05ea\u05de\u05d5\u05e0\u05ea\ \u05d3\u05d9\u05e1\u05e7\ \u05d0\u05d5\ \u05ea\u05d5\u05db\u05e0\u05d9\u05ea\ \u05d4\u05ea\u05e7\u05e0\u05d4\ \u05e9\u05dc\ Office'))
+
+        # Languages page
+        '{0} selected' = ([regex]::Unescape('\u05e0\u05d1\u05d7\u05e8\u05d5:\ \{0}'))
+        'Search by name or code' = ([regex]::Unescape('\u05d7\u05d9\u05e4\u05d5\u05e9\ \u05dc\u05e4\u05d9\ \u05e9\u05dd\ \u05d0\u05d5\ \u05e7\u05d5\u05d3'))
+        'Search languages' = ([regex]::Unescape('\u05d7\u05d9\u05e4\u05d5\u05e9\ \u05e9\u05e4\u05d5\u05ea'))
+        'Clear selection' = ([regex]::Unescape('\u05e0\u05d9\u05e7\u05d5\u05d9\ \u05d4\u05d1\u05d7\u05d9\u05e8\u05d4'))
+        'Office opens in' = ([regex]::Unescape('Office\ \u05d9\u05d9\u05e4\u05ea\u05d7\ \u05d1\u05e9\u05e4\u05d4'))
+        'Office display language' = ([regex]::Unescape('\u05e9\u05e4\u05ea\ \u05d4\u05ea\u05e6\u05d5\u05d2\u05d4\ \u05e9\u05dc\ Office'))
+        'Choose a language below' = ([regex]::Unescape('\u05d9\u05e9\ \u05dc\u05d1\u05d7\u05d5\u05e8\ \u05e9\u05e4\u05d4\ \u05dc\u05de\u05d8\u05d4'))
+        'No language matches that search.' = ([regex]::Unescape('\u05dc\u05d0\ \u05e0\u05de\u05e6\u05d0\u05d4\ \u05e9\u05e4\u05d4\ \u05de\u05ea\u05d0\u05d9\u05de\u05d4\.'))
+
+        # Options page
+        'During setup' = ([regex]::Unescape('\u05d1\u05de\u05d4\u05dc\u05da\ \u05d4\u05d4\u05ea\u05e7\u05e0\u05d4'))
+        'Accept the Microsoft license terms' = ([regex]::Unescape('\u05d0\u05d9\u05e9\u05d5\u05e8\ \u05ea\u05e0\u05d0\u05d9\ \u05d4\u05e8\u05d9\u05e9\u05d9\u05d5\u05df\ \u05e9\u05dc\ \u05de\u05d9\u05e7\u05e8\u05d5\u05e1\u05d5\u05e4\u05d8'))
+        "Setup won't stop to ask." = ([regex]::Unescape('\u05d4\u05d4\u05ea\u05e7\u05e0\u05d4\ \u05dc\u05d0\ \u05ea\u05d9\u05e2\u05e6\u05e8\ \u05db\u05d3\u05d9\ \u05dc\u05e9\u05d0\u05d5\u05dc\.'))
+        'Install silently' = ([regex]::Unescape('\u05d4\u05ea\u05e7\u05e0\u05d4\ \u05e9\u05e7\u05d8\u05d4'))
+        "Hides Microsoft's own progress window." = ([regex]::Unescape('\u05de\u05e1\u05ea\u05d9\u05e8\u05d4\ \u05d0\u05ea\ \u05d7\u05dc\u05d5\u05df\ \u05d4\u05d4\u05ea\u05e7\u05d3\u05de\u05d5\u05ea\ \u05e9\u05dc\ \u05de\u05d9\u05e7\u05e8\u05d5\u05e1\u05d5\u05e4\u05d8\.'))
+        'Remove older MSI versions of Office' = ([regex]::Unescape('\u05d4\u05e1\u05e8\u05ea\ \u05d2\u05e8\u05e1\u05d0\u05d5\u05ea\ MSI\ \u05d9\u05e9\u05e0\u05d5\u05ea\ \u05e9\u05dc\ Office'))
+        'Uninstalls Office 2007 to 2016 copies that came from a disc or ISO.' = ([regex]::Unescape('\u05de\u05e1\u05d9\u05e8\u05d4\ \u05e2\u05d5\u05ea\u05e7\u05d9\u05dd\ \u05e9\u05dc\ Office\ 2007\ \u05e2\u05d3\ 2016\ \u05e9\u05d4\u05d5\u05ea\u05e7\u05e0\u05d5\ \u05de\u05d3\u05d9\u05e1\u05e7\ \u05d0\u05d5\ \u05de-ISO\.'))
+        'Keep Office up to date' = ([regex]::Unescape('\u05e2\u05d3\u05db\u05d5\u05df\ \u05d0\u05d5\u05d8\u05d5\u05de\u05d8\u05d9\ \u05e9\u05dc\ Office'))
+        'Office downloads updates from Microsoft in the background.' = ([regex]::Unescape('Office\ \u05de\u05d5\u05e8\u05d9\u05d3\ \u05e2\u05d3\u05db\u05d5\u05e0\u05d9\u05dd\ \u05de\u05de\u05d9\u05e7\u05e8\u05d5\u05e1\u05d5\u05e4\u05d8\ \u05d1\u05e8\u05e7\u05e2\.'))
+        'Add proofing tools' = ([regex]::Unescape('\u05d4\u05d5\u05e1\u05e4\u05ea\ \u05db\u05dc\u05d9\ \u05d4\u05d2\u05d4\u05d4'))
+        'Spelling and grammar for every language you selected.' = ([regex]::Unescape('\u05d1\u05d3\u05d9\u05e7\u05ea\ \u05d0\u05d9\u05d5\u05ea\ \u05d5\u05d3\u05e7\u05d3\u05d5\u05e7\ \u05dc\u05db\u05dc\ \u05d4\u05e9\u05e4\u05d5\u05ea\ \u05e9\u05e0\u05d1\u05d7\u05e8\u05d5\.'))
+        'Add Service Pack 2 (Office 2010)' = ([regex]::Unescape('\u05d4\u05d5\u05e1\u05e4\u05ea\ Service\ Pack\ 2\ \(\u05dc-Office\ 2010\)'))
+        'Add Service Pack 2 to Office 2010' = ([regex]::Unescape('\u05d4\u05d5\u05e1\u05e4\u05ea\ Service\ Pack\ 2\ \u05dc-Office\ 2010'))
+        'Downloads about 650 MB from Microsoft after Office is installed.' = ([regex]::Unescape('\u05de\u05d5\u05e8\u05d9\u05d3\ \u05db-650\ \u05de\u05d2\u05d4\ \u05de\u05de\u05d9\u05e7\u05e8\u05d5\u05e1\u05d5\u05e4\u05d8\ \u05d0\u05d7\u05e8\u05d9\ \u05d4\u05ea\u05e7\u05e0\u05ea\ Office\.'))
+        'License and source' = ([regex]::Unescape('\u05e8\u05d9\u05e9\u05d9\u05d5\u05df\ \u05d5\u05de\u05e7\u05d5\u05e8'))
+        'Product key (optional)' = ([regex]::Unescape('\u05de\u05e4\u05ea\u05d7\ \u05de\u05d5\u05e6\u05e8\ \(\u05dc\u05d0\ \u05d7\u05d5\u05d1\u05d4\)'))
+        'Product key' = ([regex]::Unescape('\u05de\u05e4\u05ea\u05d7\ \u05de\u05d5\u05e6\u05e8'))
+        'Leave empty to sign in or activate later.' = ([regex]::Unescape('\u05d0\u05e4\u05e9\u05e8\ \u05dc\u05d4\u05e9\u05d0\u05d9\u05e8\ \u05e8\u05d9\u05e7\ \u05d5\u05dc\u05d4\u05ea\u05d7\u05d1\u05e8\ \u05d0\u05d5\ \u05dc\u05d4\u05e4\u05e2\u05d9\u05dc\ \u05d0\u05d7\u05e8\ \u05db\u05da\.'))
+        'Folder for Office files (optional)' = ([regex]::Unescape('\u05ea\u05d9\u05e7\u05d9\u05d9\u05d4\ \u05dc\u05e7\u05d5\u05d1\u05e6\u05d9\ Office\ \(\u05dc\u05d0\ \u05d7\u05d5\u05d1\u05d4\)'))
+        'Folder for Office files' = ([regex]::Unescape('\u05ea\u05d9\u05e7\u05d9\u05d9\u05d4\ \u05dc\u05e7\u05d5\u05d1\u05e6\u05d9\ Office'))
+        'Stream from Microsoft' = ([regex]::Unescape('\u05d4\u05d5\u05e8\u05d3\u05d4\ \u05d9\u05e9\u05d9\u05e8\u05d4\ \u05de\u05de\u05d9\u05e7\u05e8\u05d5\u05e1\u05d5\u05e4\u05d8'))
+        'Download only saves to this folder. Install then reads from it, so you can install offline.' = ([regex]::Unescape('"\u05d4\u05d5\u05e8\u05d3\u05d4\ \u05d1\u05dc\u05d1\u05d3"\ \u05e9\u05d5\u05de\u05e8\u05ea\ \u05dc\u05ea\u05d9\u05e7\u05d9\u05d9\u05d4\ \u05d4\u05d6\u05d5\.\ \u05d4\u05d4\u05ea\u05e7\u05e0\u05d4\ \u05e7\u05d5\u05e8\u05d0\u05ea\ \u05de\u05de\u05e0\u05d4,\ \u05db\u05da\ \u05e9\u05d0\u05e4\u05e9\u05e8\ \u05dc\u05d4\u05ea\u05e7\u05d9\u05df\ \u05d1\u05dc\u05d9\ \u05d0\u05d9\u05e0\u05d8\u05e8\u05e0\u05d8\.'))
+        'Company name (Office 2007 and 2010)' = ([regex]::Unescape('\u05e9\u05dd\ \u05d7\u05d1\u05e8\u05d4\ \(Office\ 2007\ \u05d5-2010\)'))
+        'Company name' = ([regex]::Unescape('\u05e9\u05dd\ \u05d7\u05d1\u05e8\u05d4'))
+        'Choose a folder for the Office installation files' = ([regex]::Unescape('\u05d1\u05d7\u05d9\u05e8\u05ea\ \u05ea\u05d9\u05e7\u05d9\u05d9\u05d4\ \u05dc\u05e7\u05d5\u05d1\u05e6\u05d9\ \u05d4\u05d4\u05ea\u05e7\u05e0\u05d4\ \u05e9\u05dc\ Office'))
+
+        # Configuration file and log
+        'Copy' = ([regex]::Unescape('\u05d4\u05e2\u05ea\u05e7\u05d4'))
+        'Save as' = ([regex]::Unescape('\u05e9\u05de\u05d9\u05e8\u05d4\ \u05d1\u05e9\u05dd'))
+        "This is the file handed to Microsoft's setup. It updates as you change your choices." = ([regex]::Unescape('\u05d6\u05d4\ \u05d4\u05e7\u05d5\u05d1\u05e5\ \u05e9\u05de\u05d5\u05e2\u05d1\u05e8\ \u05dc\u05ea\u05d5\u05db\u05e0\u05d9\u05ea\ \u05d4\u05d4\u05ea\u05e7\u05e0\u05d4\ \u05e9\u05dc\ \u05de\u05d9\u05e7\u05e8\u05d5\u05e1\u05d5\u05e4\u05d8\.\ \u05d4\u05d5\u05d0\ \u05de\u05ea\u05e2\u05d3\u05db\u05df\ \u05e2\u05dd\ \u05db\u05dc\ \u05e9\u05d9\u05e0\u05d5\u05d9\ \u05d1\u05d1\u05d7\u05d9\u05e8\u05d4\.'))
+        'XML files' = ([regex]::Unescape('\u05e7\u05d5\u05d1\u05e6\u05d9\ XML'))
+        'Clear log' = ([regex]::Unescape('\u05e0\u05d9\u05e7\u05d5\u05d9\ \u05d4\u05d9\u05d5\u05de\u05df'))
+        'Each step of the download and installation.' = ([regex]::Unescape('\u05db\u05dc\ \u05e9\u05dc\u05d1\ \u05d1\u05d4\u05d5\u05e8\u05d3\u05d4\ \u05d5\u05d1\u05d4\u05ea\u05e7\u05e0\u05d4\.'))
+        'Nothing has run yet. Steps appear here when you install or download.' = ([regex]::Unescape('\u05e2\u05d3\u05d9\u05d9\u05df\ \u05dc\u05d0\ \u05d4\u05d5\u05e4\u05e2\u05dc\ \u05d3\u05d1\u05e8\.\ \u05d4\u05e9\u05dc\u05d1\u05d9\u05dd\ \u05d9\u05d5\u05e4\u05d9\u05e2\u05d5\ \u05db\u05d0\u05df\ \u05d1\u05d6\u05de\u05df\ \u05d4\u05ea\u05e7\u05e0\u05d4\ \u05d0\u05d5\ \u05d4\u05d5\u05e8\u05d3\u05d4\.'))
+
+        # Summary
+        'Start over' = ([regex]::Unescape('\u05d4\u05ea\u05d7\u05dc\u05d4\ \u05de\u05d7\u05d3\u05e9'))
+        'Light theme' = ([regex]::Unescape('\u05de\u05e6\u05d1\ \u05d1\u05d4\u05d9\u05e8'))
+        'Dark theme' = ([regex]::Unescape('\u05de\u05e6\u05d1\ \u05db\u05d4\u05d4'))
+        'Go back to the recommended setup: Office 2024, 64-bit, core apps' = ([regex]::Unescape('\u05d7\u05d6\u05e8\u05d4\ \u05dc\u05d4\u05d2\u05d3\u05e8\u05d5\u05ea\ \u05d4\u05de\u05d5\u05de\u05dc\u05e6\u05d5\u05ea:\ Office\ 2024,\ 64\ \u05d1\u05d9\u05d8,\ \u05d0\u05e4\u05dc\u05d9\u05e7\u05e6\u05d9\u05d5\u05ea\ \u05d1\u05e1\u05d9\u05e1'))
+        'Subscription' = ([regex]::Unescape('\u05de\u05e0\u05d5\u05d9'))
+        'Support ended {0}' = ([regex]::Unescape('\u05d4\u05ea\u05de\u05d9\u05db\u05d4\ \u05d4\u05e1\u05ea\u05d9\u05d9\u05de\u05d4\ \u05d1-\{0}'))
+        'Supported to {0}' = ([regex]::Unescape('\u05e0\u05ea\u05de\u05da\ \u05e2\u05d3\ \{0}'))
+        'No language yet' = ([regex]::Unescape('\u05e2\u05d3\u05d9\u05d9\u05df\ \u05dc\u05d0\ \u05e0\u05d1\u05d7\u05e8\u05d4\ \u05e9\u05e4\u05d4'))
+        '{0} and {1} more' = ([regex]::Unescape('\{0}\ \u05d5\u05e2\u05d5\u05d3\ \{1}'))
+        'With {0}' = ([regex]::Unescape('\u05d1\u05ea\u05d5\u05e1\u05e4\u05ea\ \{0}'))
+        ' and ' = ([regex]::Unescape('\ \u05d5-'))
+        'Microsoft no longer sends security updates for {0}.' = ([regex]::Unescape('\u05de\u05d9\u05e7\u05e8\u05d5\u05e1\u05d5\u05e4\u05d8\ \u05db\u05d1\u05e8\ \u05dc\u05d0\ \u05e9\u05d5\u05dc\u05d7\u05ea\ \u05e2\u05d3\u05db\u05d5\u05e0\u05d9\ \u05d0\u05d1\u05d8\u05d7\u05d4\ \u05dc-\{0}\.'))
+        'Install {0}' = ([regex]::Unescape('\u05d4\u05ea\u05e7\u05e0\u05ea\ \{0}'))
+        'Download only' = ([regex]::Unescape('\u05d4\u05d5\u05e8\u05d3\u05d4\ \u05d1\u05dc\u05d1\u05d3'))
+        'Save the installation files without installing' = ([regex]::Unescape('\u05e9\u05de\u05d9\u05e8\u05ea\ \u05e7\u05d5\u05d1\u05e6\u05d9\ \u05d4\u05d4\u05ea\u05e7\u05e0\u05d4\ \u05d1\u05dc\u05d9\ \u05dc\u05d4\u05ea\u05e7\u05d9\u05df'))
+        'Installing needs administrator rights.' = ([regex]::Unescape('\u05dc\u05d4\u05ea\u05e7\u05e0\u05d4\ \u05e0\u05d3\u05e8\u05e9\u05d5\u05ea\ \u05d4\u05e8\u05e9\u05d0\u05d5\u05ea\ \u05de\u05e0\u05d4\u05dc\.'))
+        'Restart as administrator' = ([regex]::Unescape('\u05d4\u05e4\u05e2\u05dc\u05d4\ \u05de\u05d7\u05d3\u05e9\ \u05db\u05de\u05e0\u05d4\u05dc'))
+
+        # Activation
+        'Office needs a license after it is installed.' = ([regex]::Unescape('\u05d0\u05d7\u05e8\u05d9\ \u05d4\u05d4\u05ea\u05e7\u05e0\u05d4\ \u05e6\u05e8\u05d9\u05da\ \u05dc\u05d4\u05e4\u05e2\u05d9\u05dc\ \u05d0\u05ea\ Office\ \u05e2\u05dd\ \u05e8\u05d9\u05e9\u05d9\u05d5\u05df\.'))
+        'Activate with my license' = ([regex]::Unescape('\u05d4\u05e4\u05e2\u05dc\u05d4\ \u05e2\u05dd\ \u05d4\u05e8\u05d9\u05e9\u05d9\u05d5\u05df\ \u05e9\u05dc\u05d9'))
+        "Opens Microsoft's activation guide in your browser" = ([regex]::Unescape('\u05e4\u05d5\u05ea\u05d7\ \u05d1\u05d3\u05e4\u05d3\u05e4\u05df\ \u05d0\u05ea\ \u05de\u05d3\u05e8\u05d9\u05da\ \u05d4\u05d4\u05e4\u05e2\u05dc\u05d4\ \u05e9\u05dc\ \u05de\u05d9\u05e7\u05e8\u05d5\u05e1\u05d5\u05e4\u05d8'))
+        'No thanks, I gave to ransomware at home' = ([regex]::Unescape('\u05ea\u05d5\u05d3\u05d4,\ \u05d0\u05d9\u05df\ \u05e6\u05d5\u05e8\u05da\.\ \u05ea\u05e8\u05de\u05ea\u05d9\ \u05dc\u05db\u05d5\u05e4\u05e8\u05d4\ \u05d1\u05d1\u05d9\u05ea'))
+
+        # Problems and results
+        'Choose at least one app.' = ([regex]::Unescape('\u05d9\u05e9\ \u05dc\u05d1\u05d7\u05d5\u05e8\ \u05dc\u05e4\u05d7\u05d5\u05ea\ \u05d0\u05e4\u05dc\u05d9\u05e7\u05e6\u05d9\u05d4\ \u05d0\u05d7\u05ea\.'))
+        'Choose at least one language.' = ([regex]::Unescape('\u05d9\u05e9\ \u05dc\u05d1\u05d7\u05d5\u05e8\ \u05dc\u05e4\u05d7\u05d5\u05ea\ \u05e9\u05e4\u05d4\ \u05d0\u05d7\u05ea\.'))
+        'The product key needs five groups of five characters.' = ([regex]::Unescape('\u05de\u05e4\u05ea\u05d7\ \u05d4\u05de\u05d5\u05e6\u05e8\ \u05e6\u05e8\u05d9\u05da\ \u05dc\u05d4\u05db\u05d9\u05dc\ \u05d7\u05de\u05e9\ \u05e7\u05d1\u05d5\u05e6\u05d5\u05ea\ \u05e9\u05dc\ \u05d7\u05de\u05d9\u05e9\u05d4\ \u05ea\u05d5\u05d5\u05d9\u05dd\.'))
+        'Choose your own Office disc, ISO or setup.exe.' = ([regex]::Unescape('\u05d9\u05e9\ \u05dc\u05d1\u05d7\u05d5\u05e8\ \u05d3\u05d9\u05e1\u05e7,\ ISO\ \u05d0\u05d5\ setup\.exe\ \u05e9\u05dc\ Office\ \u05e9\u05d1\u05e8\u05e9\u05d5\u05ea\u05da\.'))
+        'There is no file at that path.' = ([regex]::Unescape('\u05d0\u05d9\u05df\ \u05e7\u05d5\u05d1\u05e5\ \u05d1\u05e0\u05ea\u05d9\u05d1\ \u05d4\u05d6\u05d4\.'))
+        'Windows did not grant administrator rights. Nothing has changed.' = ([regex]::Unescape('\u05dc\u05d0\ \u05d4\u05ea\u05e7\u05d1\u05dc\u05d5\ \u05d4\u05e8\u05e9\u05d0\u05d5\u05ea\ \u05de\u05e0\u05d4\u05dc\.\ \u05e9\u05d5\u05dd\ \u05d3\u05d1\u05e8\ \u05dc\u05d0\ \u05d4\u05e9\u05ea\u05e0\u05d4\.'))
+        'Configuration file copied.' = ([regex]::Unescape('\u05e7\u05d5\u05d1\u05e5\ \u05d4\u05d4\u05d2\u05d3\u05e8\u05d5\u05ea\ \u05d4\u05d5\u05e2\u05ea\u05e7\.'))
+        'Another program is using the clipboard. Try again.' = ([regex]::Unescape('\u05ea\u05d5\u05db\u05e0\u05d4\ \u05d0\u05d7\u05e8\u05ea\ \u05de\u05e9\u05ea\u05de\u05e9\u05ea\ \u05d1\u05dc\u05d5\u05d7\ \u05d4\u05d4\u05e2\u05ea\u05e7\u05d4\.\ \u05db\u05d3\u05d0\u05d9\ \u05dc\u05e0\u05e1\u05d5\u05ea\ \u05e9\u05d5\u05d1\.'))
+        'Saved to {0}' = ([regex]::Unescape('\u05e0\u05e9\u05de\u05e8\ \u05d0\u05dc\ \{0}'))
+        'Downloading, {0} so far. Keep this window open.' = ([regex]::Unescape('\u05de\u05d5\u05e8\u05d9\u05d3\ \u05db\u05d1\u05e8\ \{0}\.\ \u05d9\u05e9\ \u05dc\u05d4\u05e9\u05d0\u05d9\u05e8\ \u05d0\u05ea\ \u05d4\u05d7\u05dc\u05d5\u05df\ \u05e4\u05ea\u05d5\u05d7\.'))
+        'Installing, {0} so far. Keep this window open.' = ([regex]::Unescape('\u05de\u05ea\u05e7\u05d9\u05df\ \u05db\u05d1\u05e8\ \{0}\.\ \u05d9\u05e9\ \u05dc\u05d4\u05e9\u05d0\u05d9\u05e8\ \u05d0\u05ea\ \u05d4\u05d7\u05dc\u05d5\u05df\ \u05e4\u05ea\u05d5\u05d7\.'))
+        'Downloading {0}' = ([regex]::Unescape('\u05de\u05d5\u05e8\u05d9\u05d3\ \u05d0\u05ea\ \{0}'))
+        'Installing {0}' = ([regex]::Unescape('\u05de\u05ea\u05e7\u05d9\u05df\ \u05d0\u05ea\ \{0}'))
+        'Finished.' = ([regex]::Unescape('\u05d4\u05e1\u05ea\u05d9\u05d9\u05dd\.'))
+        'Finished. Windows needs a restart.' = ([regex]::Unescape('\u05d4\u05e1\u05ea\u05d9\u05d9\u05dd\.\ \u05e6\u05e8\u05d9\u05da\ \u05dc\u05d4\u05e4\u05e2\u05d9\u05dc\ \u05de\u05d7\u05d3\u05e9\ \u05d0\u05ea\ Windows\.'))
+        'Failed: {0}' = ([regex]::Unescape('\u05e0\u05db\u05e9\u05dc:\ \{0}'))
+        'Downloaded to {0}' = ([regex]::Unescape('\u05d4\u05d4\u05d5\u05e8\u05d3\u05d4\ \u05e0\u05e9\u05de\u05e8\u05d4\ \u05d0\u05dc\ \{0}'))
+        '{0} is installed.' = ([regex]::Unescape('\{0}\ \u05d4\u05d5\u05ea\u05e7\u05df\.'))
+        '{0} is installed. Restart Windows to finish.' = ([regex]::Unescape('\{0}\ \u05d4\u05d5\u05ea\u05e7\u05df\.\ \u05db\u05d3\u05d9\ \u05dc\u05e1\u05d9\u05d9\u05dd\ \u05e6\u05e8\u05d9\u05da\ \u05dc\u05d4\u05e4\u05e2\u05d9\u05dc\ \u05de\u05d7\u05d3\u05e9\ \u05d0\u05ea\ Windows\.'))
+        'Setup stopped with code {0}.' = ([regex]::Unescape('\u05d4\u05d4\u05ea\u05e7\u05e0\u05d4\ \u05e0\u05e2\u05e6\u05e8\u05d4\ \u05e2\u05dd\ \u05e7\u05d5\u05d3\ \{0}\.'))
+        'Setup stopped with code {0}. The log lists the steps that ran.' = ([regex]::Unescape('\u05d4\u05d4\u05ea\u05e7\u05e0\u05d4\ \u05e0\u05e2\u05e6\u05e8\u05d4\ \u05e2\u05dd\ \u05e7\u05d5\u05d3\ \{0}\.\ \u05d4\u05e9\u05dc\u05d1\u05d9\u05dd\ \u05e9\u05e8\u05e6\u05d5\ \u05de\u05d5\u05e4\u05d9\u05e2\u05d9\u05dd\ \u05d1\u05d9\u05d5\u05de\u05df\.'))
+        'This window is not running as administrator, so Windows will ask for permission during setup. Continue?' = ([regex]::Unescape('\u05d4\u05d7\u05dc\u05d5\u05df\ \u05dc\u05d0\ \u05e4\u05d5\u05e2\u05dc\ \u05db\u05de\u05e0\u05d4\u05dc,\ \u05d5\u05dc\u05db\u05df\ Windows\ \u05d9\u05d1\u05e7\u05e9\ \u05d4\u05e8\u05e9\u05d0\u05d4\ \u05d1\u05de\u05d4\u05dc\u05da\ \u05d4\u05d4\u05ea\u05e7\u05e0\u05d4\.\ \u05dc\u05d4\u05de\u05e9\u05d9\u05da\?'))
+        "Microsoft's setup keeps running in the background if you close this window, but you won't see the result. Close anyway?" = ([regex]::Unescape('\u05d0\u05dd\ \u05d4\u05d7\u05dc\u05d5\u05df\ \u05d9\u05d9\u05e1\u05d2\u05e8,\ \u05d4\u05d4\u05ea\u05e7\u05e0\u05d4\ \u05e9\u05dc\ \u05de\u05d9\u05e7\u05e8\u05d5\u05e1\u05d5\u05e4\u05d8\ \u05ea\u05de\u05e9\u05d9\u05da\ \u05d1\u05e8\u05e7\u05e2\ \u05d0\u05d1\u05dc\ \u05d4\u05ea\u05d5\u05e6\u05d0\u05d4\ \u05dc\u05d0\ \u05ea\u05d5\u05e6\u05d2\.\ \u05dc\u05e1\u05d2\u05d5\u05e8\ \u05d1\u05db\u05dc\ \u05d6\u05d0\u05ea\?'))
+
+        # Messages from DeploymentEngine.ps1
+        '{0} is not signed by Microsoft. Delete it and try again.' = ([regex]::Unescape('\u05d4\u05e7\u05d5\u05d1\u05e5\ \{0}\ \u05dc\u05d0\ \u05d7\u05ea\u05d5\u05dd\ \u05e2\u05dc\ \u05d9\u05d3\u05d9\ \u05de\u05d9\u05e7\u05e8\u05d5\u05e1\u05d5\u05e4\u05d8\.\ \u05d9\u05e9\ \u05dc\u05de\u05d7\u05d5\u05e7\ \u05d0\u05d5\u05ea\u05d5\ \u05d5\u05dc\u05e0\u05e1\u05d5\u05ea\ \u05e9\u05d5\u05d1\.'))
+        'Downloading the Office 2013 deployment tool from Microsoft...' = ([regex]::Unescape('\u05de\u05d5\u05e8\u05d9\u05d3\ \u05de\u05de\u05d9\u05e7\u05e8\u05d5\u05e1\u05d5\u05e4\u05d8\ \u05d0\u05ea\ \u05db\u05dc\u05d9\ \u05d4\u05d4\u05ea\u05e7\u05e0\u05d4\ \u05e9\u05dc\ Office\ 2013\.\.\.'))
+        'The deployment tool could not be unpacked (code {0}).' = ([regex]::Unescape('\u05dc\u05d0\ \u05e0\u05d9\u05ea\u05df\ \u05dc\u05d7\u05dc\u05e5\ \u05d0\u05ea\ \u05db\u05dc\u05d9\ \u05d4\u05d4\u05ea\u05e7\u05e0\u05d4\ \(\u05e7\u05d5\u05d3\ \{0}\)\.'))
+        "Downloading Microsoft's Office setup..." = ([regex]::Unescape('\u05de\u05d5\u05e8\u05d9\u05d3\ \u05d0\u05ea\ \u05ea\u05d5\u05db\u05e0\u05d9\u05ea\ \u05d4\u05d4\u05ea\u05e7\u05e0\u05d4\ \u05e9\u05dc\ \u05de\u05d9\u05e7\u05e8\u05d5\u05e1\u05d5\u05e4\u05d8\.\.\.'))
+        "Could not download Microsoft's setup. Check the internet connection. {0}" = ([regex]::Unescape('\u05dc\u05d0\ \u05e0\u05d9\u05ea\u05df\ \u05dc\u05d4\u05d5\u05e8\u05d9\u05d3\ \u05d0\u05ea\ \u05ea\u05d5\u05db\u05e0\u05d9\u05ea\ \u05d4\u05d4\u05ea\u05e7\u05e0\u05d4\ \u05e9\u05dc\ \u05de\u05d9\u05e7\u05e8\u05d5\u05e1\u05d5\u05e4\u05d8\.\ \u05db\u05d3\u05d0\u05d9\ \u05dc\u05d1\u05d3\u05d5\u05e7\ \u05d0\u05ea\ \u05d4\u05d7\u05d9\u05d1\u05d5\u05e8\ \u05dc\u05d0\u05d9\u05e0\u05d8\u05e8\u05e0\u05d8\.\ \{0}'))
+        'Could not reach Microsoft. Using the setup downloaded earlier.' = ([regex]::Unescape('\u05d0\u05d9\u05df\ \u05d7\u05d9\u05d1\u05d5\u05e8\ \u05dc\u05de\u05d9\u05e7\u05e8\u05d5\u05e1\u05d5\u05e4\u05d8\.\ \u05e0\u05e2\u05e9\u05d4\ \u05e9\u05d9\u05de\u05d5\u05e9\ \u05d1\u05ea\u05d5\u05db\u05e0\u05d9\u05ea\ \u05d4\u05d4\u05ea\u05e7\u05e0\u05d4\ \u05e9\u05d4\u05d5\u05e8\u05d3\u05d4\ \u05e7\u05d5\u05d3\u05dd\.'))
+        'setup.exe was not found in {0}.' = ([regex]::Unescape('\u05d4\u05e7\u05d5\u05d1\u05e5\ setup\.exe\ \u05dc\u05d0\ \u05e0\u05de\u05e6\u05d0\ \u05d1-\{0}\.'))
+        'Setup is ready, signed by Microsoft (version {0}).' = ([regex]::Unescape('\u05ea\u05d5\u05db\u05e0\u05d9\u05ea\ \u05d4\u05d4\u05ea\u05e7\u05e0\u05d4\ \u05de\u05d5\u05db\u05e0\u05d4\ \u05d5\u05d7\u05ea\u05d5\u05de\u05d4\ \u05e2\u05dc\ \u05d9\u05d3\u05d9\ \u05de\u05d9\u05e7\u05e8\u05d5\u05e1\u05d5\u05e4\u05d8\ \(\u05d2\u05e8\u05e1\u05d4\ \{0}\)\.'))
+        'Downloading Office 2010 Service Pack 2 from Microsoft (about 650 MB)...' = ([regex]::Unescape('\u05de\u05d5\u05e8\u05d9\u05d3\ \u05de\u05de\u05d9\u05e7\u05e8\u05d5\u05e1\u05d5\u05e4\u05d8\ \u05d0\u05ea\ Service\ Pack\ 2\ \u05dc-Office\ 2010\ \(\u05db-650\ \u05de\u05d2\u05d4\)\.\.\.'))
+        'Installing Service Pack 2...' = ([regex]::Unescape('\u05de\u05ea\u05e7\u05d9\u05df\ \u05d0\u05ea\ Service\ Pack\ 2\.\.\.'))
+        'Service Pack 2 is installed.' = ([regex]::Unescape('Service\ Pack\ 2\ \u05d4\u05d5\u05ea\u05e7\u05df\.'))
+        'Service Pack 2 is installed. Windows needs a restart.' = ([regex]::Unescape('Service\ Pack\ 2\ \u05d4\u05d5\u05ea\u05e7\u05df\.\ \u05e6\u05e8\u05d9\u05da\ \u05dc\u05d4\u05e4\u05e2\u05d9\u05dc\ \u05de\u05d7\u05d3\u05e9\ \u05d0\u05ea\ Windows\.'))
+        'Office 2010 is installed, but Service Pack 2 stopped with code {0}.' = ([regex]::Unescape('Office\ 2010\ \u05d4\u05d5\u05ea\u05e7\u05df,\ \u05d0\u05d1\u05dc\ Service\ Pack\ 2\ \u05e0\u05e2\u05e6\u05e8\ \u05e2\u05dd\ \u05e7\u05d5\u05d3\ \{0}\.'))
+        'Opening {0}' = ([regex]::Unescape('\u05e4\u05d5\u05ea\u05d7\ \u05d0\u05ea\ \{0}'))
+        'Windows could not open {0}.' = ([regex]::Unescape('Windows\ \u05dc\u05d0\ \u05d4\u05e6\u05dc\u05d9\u05d7\ \u05dc\u05e4\u05ea\u05d5\u05d7\ \u05d0\u05ea\ \{0}\.'))
+        'There is no setup.exe in {0}.' = ([regex]::Unescape('\u05d0\u05d9\u05df\ setup\.exe\ \u05d1-\{0}\.'))
+        'Running: {0}' = ([regex]::Unescape('\u05de\u05e8\u05d9\u05e5:\ \{0}'))
+        'Office setup exited with code: {0}' = ([regex]::Unescape('\u05d4\u05d4\u05ea\u05e7\u05e0\u05d4\ \u05d4\u05e1\u05ea\u05d9\u05d9\u05de\u05d4\ \u05e2\u05dd\ \u05e7\u05d5\u05d3\ \{0}'))
+        'Saved configuration.xml to {0}' = ([regex]::Unescape('\u05e7\u05d5\u05d1\u05e5\ \u05d4\u05d4\u05d2\u05d3\u05e8\u05d5\u05ea\ \u05e0\u05e9\u05de\u05e8\ \u05d0\u05dc\ \{0}'))
+        "Microsoft's setup is downloading Office. This can take a while." = ([regex]::Unescape('\u05d4\u05d4\u05d5\u05e8\u05d3\u05d4\ \u05e9\u05dc\ Office\ \u05de\u05de\u05d9\u05e7\u05e8\u05d5\u05e1\u05d5\u05e4\u05d8\ \u05d4\u05ea\u05d7\u05d9\u05dc\u05d4\.\ \u05d6\u05d4\ \u05d9\u05db\u05d5\u05dc\ \u05dc\u05e7\u05d7\u05ea\ \u05d6\u05de\u05df\.'))
+        "Microsoft's setup is downloading and installing Office. This can take a while." = ([regex]::Unescape('\u05d4\u05d4\u05d5\u05e8\u05d3\u05d4\ \u05d5\u05d4\u05d4\u05ea\u05e7\u05e0\u05d4\ \u05e9\u05dc\ Office\ \u05d4\u05ea\u05d7\u05d9\u05dc\u05d5\.\ \u05d6\u05d4\ \u05d9\u05db\u05d5\u05dc\ \u05dc\u05e7\u05d7\u05ea\ \u05d6\u05de\u05df\.'))
+
+        # Update channels
+        'Current (newest features)' = ([regex]::Unescape('\u05e9\u05d5\u05d8\u05e3\ \(\u05d4\u05ea\u05db\u05d5\u05e0\u05d5\u05ea\ \u05d4\u05d7\u05d3\u05e9\u05d5\u05ea\ \u05d1\u05d9\u05d5\u05ea\u05e8\)'))
+        'Monthly Enterprise' = ([regex]::Unescape('\u05d7\u05d5\u05d3\u05e9\u05d9\ \u05dc\u05d0\u05e8\u05d2\u05d5\u05e0\u05d9\u05dd'))
+        'Semi-Annual Enterprise' = ([regex]::Unescape('\u05d7\u05e6\u05d9\ \u05e9\u05e0\u05ea\u05d9\ \u05dc\u05d0\u05e8\u05d2\u05d5\u05e0\u05d9\u05dd'))
+        'LTSC 2024 volume' = ([regex]::Unescape('LTSC\ 2024\ \u05d1\u05e8\u05d9\u05e9\u05d5\u05d9\ \u05e0\u05e4\u05d7'))
+        'LTSC 2021 volume' = ([regex]::Unescape('LTSC\ 2021\ \u05d1\u05e8\u05d9\u05e9\u05d5\u05d9\ \u05e0\u05e4\u05d7'))
+        'Office 2019 volume' = ([regex]::Unescape('Office\ 2019\ \u05d1\u05e8\u05d9\u05e9\u05d5\u05d9\ \u05e0\u05e4\u05d7'))
+        'Semi-Annual (Broad)' = ([regex]::Unescape('\u05d7\u05e6\u05d9\ \u05e9\u05e0\u05ea\u05d9\ \(Broad\)'))
+
+        # Language names
+        'Match Windows OS Language' = ([regex]::Unescape('\u05dc\u05e4\u05d9\ \u05d4\u05e9\u05e4\u05d4\ \u05e9\u05dc\ Windows'))
+        'Hebrew (Israel)' = ([regex]::Unescape('\u05e2\u05d1\u05e8\u05d9\u05ea'))
+        'English (United States)' = ([regex]::Unescape('\u05d0\u05e0\u05d2\u05dc\u05d9\u05ea\ \(\u05d0\u05e8\u05e6\u05d5\u05ea\ \u05d4\u05d1\u05e8\u05d9\u05ea\)'))
+        'English (United Kingdom)' = ([regex]::Unescape('\u05d0\u05e0\u05d2\u05dc\u05d9\u05ea\ \(\u05d1\u05e8\u05d9\u05d8\u05e0\u05d9\u05d4\)'))
+        'Arabic (Saudi Arabia)' = ([regex]::Unescape('\u05e2\u05e8\u05d1\u05d9\u05ea\ \(\u05e2\u05e8\u05d1\ \u05d4\u05e1\u05e2\u05d5\u05d3\u05d9\u05ea\)'))
+        'Russian' = ([regex]::Unescape('\u05e8\u05d5\u05e1\u05d9\u05ea'))
+        'French' = ([regex]::Unescape('\u05e6\u05e8\u05e4\u05ea\u05d9\u05ea'))
+        'German' = ([regex]::Unescape('\u05d2\u05e8\u05de\u05e0\u05d9\u05ea'))
+        'Spanish' = ([regex]::Unescape('\u05e1\u05e4\u05e8\u05d3\u05d9\u05ea'))
+        'Italian' = ([regex]::Unescape('\u05d0\u05d9\u05d8\u05dc\u05e7\u05d9\u05ea'))
+        'Portuguese (Brazil)' = ([regex]::Unescape('\u05e4\u05d5\u05e8\u05d8\u05d5\u05d2\u05d6\u05d9\u05ea\ \(\u05d1\u05e8\u05d6\u05d9\u05dc\)'))
+        'Portuguese (Portugal)' = ([regex]::Unescape('\u05e4\u05d5\u05e8\u05d8\u05d5\u05d2\u05d6\u05d9\u05ea\ \(\u05e4\u05d5\u05e8\u05d8\u05d5\u05d2\u05dc\)'))
+        'Dutch' = ([regex]::Unescape('\u05d4\u05d5\u05dc\u05e0\u05d3\u05d9\u05ea'))
+        'Polish' = ([regex]::Unescape('\u05e4\u05d5\u05dc\u05e0\u05d9\u05ea'))
+        'Turkish' = ([regex]::Unescape('\u05d8\u05d5\u05e8\u05e7\u05d9\u05ea'))
+        'Ukrainian' = ([regex]::Unescape('\u05d0\u05d5\u05e7\u05e8\u05d0\u05d9\u05e0\u05d9\u05ea'))
+        'Japanese' = ([regex]::Unescape('\u05d9\u05e4\u05e0\u05d9\u05ea'))
+        'Chinese (Simplified)' = ([regex]::Unescape('\u05e1\u05d9\u05e0\u05d9\u05ea\ \(\u05de\u05e4\u05d5\u05e9\u05d8\u05ea\)'))
+        'Chinese (Traditional)' = ([regex]::Unescape('\u05e1\u05d9\u05e0\u05d9\u05ea\ \(\u05de\u05e1\u05d5\u05e8\u05ea\u05d9\u05ea\)'))
+        'Korean' = ([regex]::Unescape('\u05e7\u05d5\u05e8\u05d9\u05d0\u05e0\u05d9\u05ea'))
+        'Hindi' = ([regex]::Unescape('\u05d4\u05d9\u05e0\u05d3\u05d9'))
+        'Swedish' = ([regex]::Unescape('\u05e9\u05d5\u05d5\u05d3\u05d9\u05ea'))
+        'Danish' = ([regex]::Unescape('\u05d3\u05e0\u05d9\u05ea'))
+        ([regex]::Unescape('Norwegian\ \(Bokm\u00e5l\)')) = ([regex]::Unescape('\u05e0\u05d5\u05e8\u05d5\u05d5\u05d2\u05d9\u05ea\ \(\u05d1\u05d5\u05e7\u05de\u05d5\u05dc\)'))
+        'Finnish' = ([regex]::Unescape('\u05e4\u05d9\u05e0\u05d9\u05ea'))
+        'Greek' = ([regex]::Unescape('\u05d9\u05d5\u05d5\u05e0\u05d9\u05ea'))
+        'Czech' = ([regex]::Unescape('\u05e6\u05f3\u05db\u05d9\u05ea'))
+        'Romanian' = ([regex]::Unescape('\u05e8\u05d5\u05de\u05e0\u05d9\u05ea'))
+        'Hungarian' = ([regex]::Unescape('\u05d4\u05d5\u05e0\u05d2\u05e8\u05d9\u05ea'))
+        'Thai' = ([regex]::Unescape('\u05ea\u05d0\u05d9\u05ea'))
+        'Vietnamese' = ([regex]::Unescape('\u05d5\u05d9\u05d9\u05d8\u05e0\u05d0\u05de\u05d9\u05ea'))
+    }
+}
+
+function Get-OfficeInstallerDefaultLanguage {
+    if ((Get-UICulture).TwoLetterISOLanguageName -eq 'he') { return 'he' }
+    return 'en'
+}
+
+function ConvertTo-OfficeInstallerText {
+    # Finds the template behind a finished message and rebuilds it in Hebrew. Unknown messages stay as they are.
+    param([string]$Message, [hashtable]$Strings)
+
+    if ($Strings.ContainsKey($Message)) { return $Strings[$Message] }
+    $best = $null
+    foreach ($key in $Strings.Keys) {
+        if ($key -notmatch '^(?=.{8})[^{]*\{0\}[^{]*$') { continue }
+        $pattern = '^' + ([regex]::Escape($key) -replace '\\\{0}', '(?<v>.+)') + '$'
+        $match = [regex]::Match($Message, $pattern)
+        # The longest template is the most specific one
+        if ($match.Success -and (-not $best -or $key.Length -gt $best.Key.Length)) { $best = @{ Key = $key; Value = $match.Groups['v'].Value } }
+    }
+    if ($best) { return $Strings[$best.Key] -f (Format-LeftToRight $best.Value) }
+    return $Message
+}
+
+function Format-LeftToRight {
+    # Keeps paths and English product names in order inside a Hebrew line
+    param([string]$Text)
+    if (-not $Text) { return '' }
+    $mark = [string][char]0x200E
+    if ($Text -match '^(Office|Microsoft) \d+$') { $Text = $Text.Replace(' ', [string][char]0x00A0) } # keep "Office 2010" on one line
+    return "$mark$Text$mark"
 }
 
 #endregion
@@ -882,6 +1120,7 @@ function Start-OfficeInstallerGui {
     $versions = Get-OfficeVersionsCatalog
     $apps = Get-OfficeAppsCatalog
     $languages = Get-OfficeLanguagesCatalog
+    $channels = Get-OfficeUpdateChannels
 
     $state = [hashtable]::Synchronized(@{
         AppCheckBoxes  = [ordered]@{}
@@ -895,10 +1134,97 @@ function Start-OfficeInstallerGui {
         Completed      = $false
         Mode           = ''
         Started        = $null
+        Lang           = (Get-OfficeInstallerDefaultLanguage)
+        LegacyFound    = $false
         Job            = $null
     })
 
     $brushes = [System.Windows.Media.BrushConverter]::new()
+
+    #region Language
+    $hebrew = Get-OfficeInstallerHebrew
+    $t = {
+        param([string]$Key)
+        $text = if ($state.Lang -eq 'he' -and $hebrew.ContainsKey($Key)) { $hebrew[$Key] } else { $Key }
+        if ($args.Count -eq 0) { return $text }
+        $values = if ($state.Lang -eq 'he') { @($args | ForEach-Object { if ("$_" -match '^[\x21-\x7E]') { Format-LeftToRight "$_" } else { "$_" } }) } else { $args }
+        return $text -f $values
+    }
+    $tMessage = {
+        param([string]$Message)
+        if ($state.Lang -eq 'he') { ConvertTo-OfficeInstallerText -Message $Message -Strings $hebrew } else { $Message }
+    }
+    $ask = {
+        param([string]$Text, [string]$Icon)
+        $options = if ($state.Lang -eq 'he') { 'RightAlign, RtlReading' } else { 'None' }
+        [System.Windows.MessageBox]::Show($window, (& $t $Text), (& $t 'Office Installer'), 'YesNo', $Icon, 'No', $options) -eq 'Yes'
+    }
+
+    # Remembers every fixed English text in the window, so it can be shown in either language
+    $texts = [System.Collections.ArrayList]::new()
+    $collectTexts = {
+        param($Element)
+        $automation = [System.Windows.Automation.AutomationProperties]::NameProperty
+        foreach ($property in 'Text', 'Content', 'Header', 'Tag', 'ToolTip') {
+            if ($Element.PSObject.Properties[$property] -and $Element.$property -is [string] -and $hebrew.ContainsKey($Element.$property)) {
+                [void]$texts.Add(@{ Element = $Element; Property = $property; English = $Element.$property })
+            }
+        }
+        $name = $Element.GetValue($automation)
+        if ($name -and $hebrew.ContainsKey($name)) { [void]$texts.Add(@{ Element = $Element; Property = $automation; English = $name }) }
+        foreach ($child in [System.Windows.LogicalTreeHelper]::GetChildren($Element)) {
+            if ($child -is [System.Windows.DependencyObject]) { & $collectTexts $child }
+        }
+    }
+
+    $applyLanguage = {
+        $rtlMark = if ($state.Lang -eq 'he') { [string][char]0x202B } else { '' } # word order in the left-to-right title bar
+        $window.Title = $rtlMark + (& $t 'Office Installer')
+        # On the content, not the window: the native title bar then stays a normal one
+        $controls.RootGrid.FlowDirection = if ($state.Lang -eq 'he') { 'RightToLeft' } else { 'LeftToRight' }
+        foreach ($entry in $texts) {
+            $text = & $t $entry.English
+            if ($entry.Property -is [string]) { $entry.Element.($entry.Property) = $text }
+            else { $entry.Element.SetValue($entry.Property, $text) }
+        }
+        $controls.BtnLanguage.Content = if ($state.Lang -eq 'he') { 'English' } else { -join [char[]](0x5E2, 0x5D1, 0x5E8, 0x5D9, 0x5EA) }
+        $controls.BtnTheme.Content = & $t $(if ($state.Dark) { 'Light theme' } else { 'Dark theme' })
+
+        # List entries: translate the label, then redraw without losing the choice
+        foreach ($v in $versions) {
+            $v.SupportText = if ($v.SupportEnds) { & $t $(if ($v.SupportEnded) { 'Support ended {0}' } else { 'Supported to {0}' }) $v.SupportEnds.Substring(0, 4) } else { & $t 'Subscription' }
+        }
+        foreach ($item in @($versions.Editions) + @($versions.VisioOptions) + @($versions.ProjectOptions) + @($languages) + @($channels)) {
+            $label = & $t $item.Name
+            if ($state.Lang -eq 'he' -and $label -eq $item.Name) { $label = Format-LeftToRight $label }
+            $item | Add-Member -NotePropertyName Label -NotePropertyValue $label -Force
+        }
+        $wasSuspended = $state.Suspend
+        $state.Suspend = $true
+        foreach ($list in 'LstVersion', 'CmbEdition', 'CmbChannel', 'CmbVisio', 'CmbProject', 'CmbPrimaryLang') {
+            $index = $controls[$list].SelectedIndex
+            $controls[$list].SelectedIndex = -1
+            $controls[$list].Items.Refresh()
+            $controls[$list].SelectedIndex = $index
+        }
+        $state.Suspend = $wasSuspended
+        if ($controls.LstVersion.SelectedItem) {
+            if ($controls.LstVersion.SelectedItem.Engine -eq 'MSI') { & $showLegacyText }
+            & $refreshPreview
+        }
+    }
+    $controls.BtnLanguage.Add_Click({
+        $state.Lang = if ($state.Lang -eq 'he') { 'en' } else { 'he' }
+        & $applyLanguage
+    })
+    #endregion
+
+    #region License
+    $controls.BtnActivate.Add_Click({
+        Start-Process 'https://support.microsoft.com/office/activate-office-5bd38f38-db92-448b-a982-ad170b1e187e'
+    })
+    $controls.BtnRansomware.Add_Click({ $controls.LicensePanel.Visibility = 'Collapsed' })
+    #endregion
 
     #region Theme
     $applyTheme = {
@@ -906,7 +1232,7 @@ function Start-OfficeInstallerGui {
         foreach ($key in $palette.Keys) {
             $window.Resources[$key] = $brushes.ConvertFromString($palette[$key])
         }
-        $controls.BtnTheme.Content = if ($state.Dark) { 'Light theme' } else { 'Dark theme' }
+        $controls.BtnTheme.Content = & $t $(if ($state.Dark) { 'Light theme' } else { 'Dark theme' })
         Set-WindowTitleBarTheme -Window $window -Dark $state.Dark
     }
     $controls.BtnTheme.Add_Click({
@@ -925,7 +1251,7 @@ function Start-OfficeInstallerGui {
     }
     $appendLog = {
         param([string]$Msg)
-        $controls.TxtLog.AppendText("[$((Get-Date).ToString('HH:mm:ss'))] $Msg`r`n")
+        $controls.TxtLog.AppendText("[$((Get-Date).ToString('HH:mm:ss'))] $(& $tMessage $Msg)`r`n")
         $controls.TxtLog.ScrollToEnd()
     }
     #endregion
@@ -946,26 +1272,24 @@ function Start-OfficeInstallerGui {
             $window.Close()
         }
         catch {
-            & $setStatus 'Windows did not grant administrator rights. Nothing has changed.' 'Warn'
+            & $setStatus (& $t 'Windows did not grant administrator rights. Nothing has changed.') 'Warn'
         }
     })
     #endregion
 
     #region Fill lists
     foreach ($v in $versions) {
-        $text = 'Subscription'
         $ended = $false
         if ($v.SupportEnds) {
             $end = [datetime]::ParseExact($v.SupportEnds, 'yyyy-MM-dd', [cultureinfo]::InvariantCulture)
             $ended = $end -lt (Get-Date)
-            $text = if ($ended) { "Support ended $($end.Year)" } else { "Supported to $($end.Year)" }
         }
-        $v | Add-Member -NotePropertyName SupportText -NotePropertyValue $text -Force
+        $v | Add-Member -NotePropertyName SupportText -NotePropertyValue '' -Force
         $v | Add-Member -NotePropertyName SupportEnded -NotePropertyValue $ended -Force
         [void]$controls.LstVersion.Items.Add($v)
     }
     foreach ($name in 'CmbEdition', 'CmbChannel', 'CmbVisio', 'CmbProject', 'CmbPrimaryLang') {
-        $controls[$name].DisplayMemberPath = 'Name'
+        $controls[$name].DisplayMemberPath = 'Label'
     }
 
     foreach ($app in $apps) {
@@ -1068,7 +1392,7 @@ function Start-OfficeInstallerGui {
         $problem = & $getProblem
         $controls.BtnInstall.IsEnabled = -not $problem
         $controls.BtnDownloadOnly.IsEnabled = (-not $problem -and $controls.LstVersion.SelectedItem.Engine -ne 'MSI')
-        & $setStatus $problem 'Warn'
+        & $setStatus $(if ($problem) { & $t $problem }) 'Warn'
     }
 
     $refreshPreview = {
@@ -1087,11 +1411,11 @@ function Start-OfficeInstallerGui {
         elseif ($picked.Count -gt 0) { $controls.CmbPrimaryLang.SelectedIndex = 0 }
         $controls.CmbPrimaryLang.IsEnabled = $picked.Count -gt 0
         $state.Suspend = $false
-        $controls.TxtLangCount.Text = "$($picked.Count) selected"
+        $controls.TxtLangCount.Text = & $t '{0} selected' $picked.Count
 
         $controls.SumVersion.Text = $ver.ProductName
-        $bits = if ($controls.RbArch32.IsChecked) { '32-bit' } else { '64-bit' }
-        $controls.SumEdition.Text = if ($ver.Engine -eq 'MSI') { $ed.Name } else { "$($ed.Name), $bits" }
+        $bits = & $t $(if ($controls.RbArch32.IsChecked) { '32-bit' } else { '64-bit' })
+        $controls.SumEdition.Text = if ($ver.Engine -eq 'MSI') { $ed.Label } else { "$($ed.Label), $bits" }
 
         $controls.SumApps.Children.Clear()
         $selectedApps = @(& $getSelectedApps)
@@ -1114,23 +1438,23 @@ function Start-OfficeInstallerGui {
             [void]$controls.SumApps.Children.Add($chip)
         }
 
-        $langNames = @(& $getSelectedLanguages | ForEach-Object { $_.Name })
-        $controls.SumLanguages.Text = if ($langNames.Count -eq 0) { 'No language yet' }
+        $langNames = @(& $getSelectedLanguages | ForEach-Object { $_.Label })
+        $controls.SumLanguages.Text = if ($langNames.Count -eq 0) { & $t 'No language yet' }
             elseif ($langNames.Count -le 4) { $langNames -join ', ' }
-            else { "$(($langNames | Select-Object -First 3) -join ', ') and $($langNames.Count - 3) more" }
+            else { & $t '{0} and {1} more' (($langNames | Select-Object -First 3) -join ', ') ($langNames.Count - 3) }
 
         $addOns = @()
         if ($ver.Engine -ne 'MSI') {
             foreach ($box in $controls.CmbVisio, $controls.CmbProject) {
-                if ($box.SelectedItem -and $box.SelectedItem.ProductId) { $addOns += $box.SelectedItem.Name }
+                if ($box.SelectedItem -and $box.SelectedItem.ProductId) { $addOns += $box.SelectedItem.Label }
             }
         }
-        $controls.SumAddOns.Text = if ($addOns) { "With $($addOns -join ' and ')" } else { '' }
+        $controls.SumAddOns.Text = if ($addOns) { & $t 'With {0}' ($addOns -join (& $t ' and ')) } else { '' }
         $controls.SumAddOns.Visibility = if ($addOns) { 'Visible' } else { 'Collapsed' }
 
-        $controls.SumSupport.Text = "Microsoft no longer sends security updates for $($ver.ProductName)."
+        $controls.SumSupport.Text = & $t 'Microsoft no longer sends security updates for {0}.' $ver.ProductName
         $controls.SumSupport.Visibility = if ($ver.SupportEnded) { 'Visible' } else { 'Collapsed' }
-        $controls.BtnInstall.Content = "Install $($ver.ProductName)"
+        $controls.BtnInstall.Content = & $t 'Install {0}' $ver.ProductName
 
         $controls.TxtXmlPreview.Text = & $buildXmlFromUi
         & $refreshActions
@@ -1142,14 +1466,19 @@ function Start-OfficeInstallerGui {
         $ver = $controls.LstVersion.SelectedItem
         $window.Cursor = [System.Windows.Input.Cursors]::Wait
         try { $found = Find-LegacyOfficeSource -VersionId $ver.Id } finally { $window.Cursor = $null }
+        $state.LegacyFound = [bool]$found
         $controls.TxtMsiPath.Text = $found
-        if ($found) {
-            $controls.MsiTitle.Text = "Found your copy of $($ver.ProductName)"
-            $controls.MsiHint.Text = 'Setup will run from here. You can choose a different one.'
+        & $showLegacyText
+    }
+    $showLegacyText = {
+        $name = $controls.LstVersion.SelectedItem.ProductName
+        if ($state.LegacyFound) {
+            $controls.MsiTitle.Text = & $t 'Found your copy of {0}' $name
+            $controls.MsiHint.Text = & $t 'Setup will run from here. You can choose a different one.'
         }
         else {
-            $controls.MsiTitle.Text = "$($ver.ProductName) installs from your own copy"
-            $controls.MsiHint.Text = 'Microsoft no longer offers it for download. Insert the disc, or put the ISO in Downloads, then search again.'
+            $controls.MsiTitle.Text = & $t '{0} installs from your own copy' $name
+            $controls.MsiHint.Text = & $t 'Microsoft no longer offers it for download. Insert the disc, or put the ISO in Downloads, then search again.'
         }
     }
     $controls.BtnFindMsi.Add_Click({ & $findLegacyCopy })
@@ -1178,7 +1507,8 @@ function Start-OfficeInstallerGui {
         }
         $wasSuspended = $state.Suspend
         $state.Suspend = $true
-        & $fillCombo $controls.CmbChannel @(Get-OfficeEditionChannels -Engine $ver.Engine -Edition $ed) $ed.Channel 'Id'
+        $offered = @(Get-OfficeEditionChannels -Engine $ver.Engine -Edition $ed | ForEach-Object { $_.Id })
+        & $fillCombo $controls.CmbChannel @($channels | Where-Object { $offered -contains $_.Id }) $ed.Channel 'Id'
         $controls.CmbChannel.IsEnabled = $controls.CmbChannel.Items.Count -gt 1
 
         $visio = $controls.CmbVisio.SelectedItem
@@ -1190,6 +1520,7 @@ function Start-OfficeInstallerGui {
     }
 
     $controls.LstVersion.Add_SelectionChanged({
+        if ($state.Suspend) { return }
         $ver = $controls.LstVersion.SelectedItem
         if (-not $ver) { return }
 
@@ -1225,7 +1556,7 @@ function Start-OfficeInstallerGui {
         $q = $controls.TxtLangSearch.Text.Trim().ToLowerInvariant()
         $shown = 0
         foreach ($cb in $state.LangCheckBoxes.Values) {
-            $haystack = "$($cb.Tag.Name) $($cb.Tag.NativeName) $($cb.Tag.Code)".ToLowerInvariant()
+            $haystack = "$($cb.Tag.Name) $($cb.Tag.Label) $($cb.Tag.NativeName) $($cb.Tag.Code)".ToLowerInvariant()
             $match = -not $q -or $haystack.Contains($q)
             $cb.Visibility = if ($match) { 'Visible' } else { 'Collapsed' }
             if ($match) { $shown++ }
@@ -1269,13 +1600,13 @@ function Start-OfficeInstallerGui {
 
     $controls.BtnBrowseMsi.Add_Click({
         $dlg = [Microsoft.Win32.OpenFileDialog]::new()
-        $dlg.Filter = 'Office disc image or setup|*.iso;setup.exe'
-        $dlg.Title = 'Choose your Office ISO or setup.exe'
+        $dlg.Filter = "$(& $t 'Office disc image or setup')|*.iso;setup.exe"
+        $dlg.Title = & $t 'Choose your Office ISO or setup.exe'
         if ($dlg.ShowDialog($window) -eq $true) { $controls.TxtMsiPath.Text = $dlg.FileName }
     })
     $controls.BtnBrowseSource.Add_Click({
         $dlg = [System.Windows.Forms.FolderBrowserDialog]::new()
-        $dlg.Description = 'Choose a folder for the Office installation files'
+        $dlg.Description = & $t 'Choose a folder for the Office installation files'
         if ($dlg.ShowDialog() -eq 'OK') { $controls.TxtSourcePath.Text = $dlg.SelectedPath }
         $dlg.Dispose()
     })
@@ -1283,17 +1614,17 @@ function Start-OfficeInstallerGui {
     $controls.BtnCopyXml.Add_Click({
         try {
             [System.Windows.Clipboard]::SetText($controls.TxtXmlPreview.Text)
-            & $setStatus 'Configuration file copied.' 'Good'
+            & $setStatus (& $t 'Configuration file copied.') 'Good'
         }
-        catch { & $setStatus 'Another program is using the clipboard. Try again.' 'Warn' }
+        catch { & $setStatus (& $t 'Another program is using the clipboard. Try again.') 'Warn' }
     })
     $controls.BtnExportXml.Add_Click({
         $dlg = [Microsoft.Win32.SaveFileDialog]::new()
         $dlg.FileName = 'configuration.xml'
-        $dlg.Filter = 'XML files (*.xml)|*.xml'
+        $dlg.Filter = "$(& $t 'XML files') (*.xml)|*.xml"
         if ($dlg.ShowDialog($window) -eq $true) {
             [System.IO.File]::WriteAllText($dlg.FileName, (& $buildXmlFromUi), [System.Text.UTF8Encoding]::new($false))
-            & $setStatus "Saved to $($dlg.FileName)" 'Good'
+            & $setStatus (& $t 'Saved to {0}' $dlg.FileName) 'Good'
         }
     })
     $controls.BtnClearLog.Add_Click({ $controls.TxtLog.Clear() })
@@ -1307,8 +1638,9 @@ function Start-OfficeInstallerGui {
 
         if (-not $state.Completed) {
             $elapsed = (Get-Date) - $state.Started
-            $verb = if ($state.Mode -eq 'Download') { 'Downloading' } else { 'Installing' }
-            & $setStatus ('{0}, {1}:{2:00} so far. Keep this window open.' -f $verb, [int][Math]::Floor($elapsed.TotalMinutes), $elapsed.Seconds) 'Ink'
+            $clock = '{0}:{1:00}' -f [int][Math]::Floor($elapsed.TotalMinutes), $elapsed.Seconds
+            $key = if ($state.Mode -eq 'Download') { 'Downloading, {0} so far. Keep this window open.' } else { 'Installing, {0} so far. Keep this window open.' }
+            & $setStatus (& $t $key $clock) 'Ink'
             return
         }
 
@@ -1326,21 +1658,22 @@ function Start-OfficeInstallerGui {
         & $refreshActions
 
         if ($state.Error) {
-            & $appendLog "Failed: $($state.Error)"
-            & $setStatus $state.Error 'Bad'
+            $reason = & $tMessage $state.Error
+            & $appendLog (& $t 'Failed: {0}' $reason)
+            & $setStatus $reason 'Bad'
         }
         elseif ($state.ExitCode -eq 0) {
             & $appendLog 'Finished.'
-            if ($state.Mode -eq 'Download') { & $setStatus "Downloaded to $($state.DownloadDir)" 'Good' }
-            else { & $setStatus "$($state.ProductName) is installed." 'Good' }
+            if ($state.Mode -eq 'Download') { & $setStatus (& $t 'Downloaded to {0}' $state.DownloadDir) 'Good' }
+            else { & $setStatus (& $t '{0} is installed.' $state.ProductName) 'Good' }
         }
         elseif ($state.ExitCode -eq 3010) {
             & $appendLog 'Finished. Windows needs a restart.'
-            & $setStatus "$($state.ProductName) is installed. Restart Windows to finish." 'Good'
+            & $setStatus (& $t '{0} is installed. Restart Windows to finish.' $state.ProductName) 'Good'
         }
         else {
             & $appendLog "Setup stopped with code $($state.ExitCode)."
-            & $setStatus "Setup stopped with code $($state.ExitCode). The log lists the steps that ran." 'Bad'
+            & $setStatus (& $t 'Setup stopped with code {0}. The log lists the steps that ran.' $state.ExitCode) 'Bad'
         }
         $window.Activate() | Out-Null
     }
@@ -1352,12 +1685,7 @@ function Start-OfficeInstallerGui {
         $ver = $controls.LstVersion.SelectedItem
 
         if (-not (Test-IsAdministrator)) {
-            $res = [System.Windows.MessageBox]::Show(
-                $window,
-                'This window is not running as administrator, so Windows will ask for permission during setup. Continue?',
-                'Office Installer', 'YesNo', 'Question'
-            )
-            if ($res -ne 'Yes') { return }
+            if (-not (& $ask 'This window is not running as administrator, so Windows will ask for permission during setup. Continue?' 'Question')) { return }
         }
 
         $xml = & $buildXmlFromUi
@@ -1429,17 +1757,14 @@ function Start-OfficeInstallerGui {
     $window.Add_Closing({
         param($source, $e)
         if (-not $state.IsRunning) { return }
-        $res = [System.Windows.MessageBox]::Show(
-            $window,
-            "Microsoft's setup keeps running in the background if you close this window, but you won't see the result. Close anyway?",
-            'Office Installer', 'YesNo', 'Warning'
-        )
-        if ($res -ne 'Yes') { $e.Cancel = $true }
+        if (-not (& $ask "Microsoft's setup keeps running in the background if you close this window, but you won't see the result. Close anyway?" 'Warning')) { $e.Cancel = $true }
         elseif ($state.Job) { $state.Job.Timer.Stop() }
     })
     #endregion
 
+    & $collectTexts $window
     & $applyTheme
+    & $applyLanguage
     & $resetChoices
 
     if ($OnLoaded) {
@@ -1579,7 +1904,7 @@ $EmbeddedMainWindowXaml = @'
                     <ControlTemplate TargetType="TextBox">
                         <Border x:Name="Box" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4">
                             <Grid>
-                                <TextBlock x:Name="Placeholder" Text="{TemplateBinding Tag}" Foreground="{DynamicResource Muted}" Margin="10,6,10,0" TextTrimming="CharacterEllipsis" IsHitTestVisible="False" Visibility="Collapsed"/>
+                                <TextBlock x:Name="Placeholder" Text="{TemplateBinding Tag}" Foreground="{DynamicResource Muted}" FlowDirection="{Binding FlowDirection, RelativeSource={RelativeSource AncestorType=TabControl}}" Margin="10,6,10,0" TextTrimming="CharacterEllipsis" IsHitTestVisible="False" Visibility="Collapsed"/>
                                 <ScrollViewer x:Name="PART_ContentHost"/>
                             </Grid>
                         </Border>
@@ -1746,7 +2071,7 @@ $EmbeddedMainWindowXaml = @'
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <Border x:Name="Box" Width="18" Height="18" CornerRadius="3" BorderThickness="1" BorderBrush="{DynamicResource LineStrong}" Background="{DynamicResource Field}" VerticalAlignment="Center">
-                                    <Path x:Name="Tick" Data="M2,6.5 L5.5,10 L12,3" Stroke="{DynamicResource OnInk}" StrokeThickness="2" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Path x:Name="Tick" FlowDirection="LeftToRight" Data="M2,6.5 L5.5,10 L12,3" Stroke="{DynamicResource OnInk}" StrokeThickness="2" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <ContentPresenter Grid.Column="1" Margin="11,0,0,0" VerticalAlignment="Center"/>
                             </Grid>
@@ -1790,7 +2115,7 @@ $EmbeddedMainWindowXaml = @'
                                 </Grid.ColumnDefinitions>
                                 <TextBlock x:Name="Letter" Text="{Binding Letter}" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="26" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource Muted}"/>
                                 <TextBlock Grid.Column="1" Text="{Binding Short}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" Margin="2,0,6,0"/>
-                                <Path x:Name="Tick" Grid.Column="2" Data="M1,6.5 L4.5,10 L12,2" Stroke="White" StrokeThickness="2" VerticalAlignment="Center" Visibility="Collapsed"/>
+                                <Path x:Name="Tick" FlowDirection="LeftToRight" Grid.Column="2" Data="M1,6.5 L4.5,10 L12,2" Stroke="White" StrokeThickness="2" VerticalAlignment="Center" Visibility="Collapsed"/>
                             </Grid>
                         </Grid>
                         <ControlTemplate.Triggers>
@@ -1965,7 +2290,7 @@ $EmbeddedMainWindowXaml = @'
                                             <ColumnDefinition Width="Auto"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBox x:Name="TxtMsiPath" Tag="ISO file or setup.exe" AutomationProperties.Name="Path to your ISO file or setup.exe"/>
+                                        <TextBox x:Name="TxtMsiPath" FlowDirection="LeftToRight" Tag="ISO file or setup.exe" AutomationProperties.Name="Path to your ISO file or setup.exe"/>
                                         <Button x:Name="BtnBrowseMsi" Grid.Column="1" Content="Browse" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0"/>
                                         <Button x:Name="BtnFindMsi" Grid.Column="2" Content="Search again" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0"/>
                                     </Grid>
@@ -2109,7 +2434,7 @@ $EmbeddedMainWindowXaml = @'
                             <StackPanel Grid.Column="2">
                                 <TextBlock Text="License and source" Style="{StaticResource SectionTitle}" Margin="0,0,0,14"/>
                                 <TextBlock Text="Product key (optional)" Style="{StaticResource FieldLabel}"/>
-                                <TextBox x:Name="TxtProductKey" Tag="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX" CharacterCasing="Upper" AutomationProperties.Name="Product key"/>
+                                <TextBox x:Name="TxtProductKey" FlowDirection="LeftToRight" Tag="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX" CharacterCasing="Upper" AutomationProperties.Name="Product key"/>
                                 <TextBlock Text="Leave empty to sign in or activate later." Style="{StaticResource Hint}" Margin="0,5,0,18"/>
 
                                 <TextBlock Text="Folder for Office files (optional)" Style="{StaticResource FieldLabel}"/>
@@ -2118,7 +2443,7 @@ $EmbeddedMainWindowXaml = @'
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBox x:Name="TxtSourcePath" Tag="Stream from Microsoft" AutomationProperties.Name="Folder for Office files"/>
+                                    <TextBox x:Name="TxtSourcePath" FlowDirection="LeftToRight" Tag="Stream from Microsoft" AutomationProperties.Name="Folder for Office files"/>
                                     <Button x:Name="BtnBrowseSource" Grid.Column="1" Content="Browse" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0"/>
                                 </Grid>
                                 <TextBlock Text="Download only saves to this folder. Install then reads from it, so you can install offline." Style="{StaticResource Hint}" Margin="0,5,0,18"/>
@@ -2143,7 +2468,7 @@ $EmbeddedMainWindowXaml = @'
                             </StackPanel>
                             <TextBlock Style="{StaticResource Hint}" VerticalAlignment="Center" Text="This is the file handed to Microsoft's setup. It updates as you change your choices."/>
                         </DockPanel>
-                        <TextBox x:Name="TxtXmlPreview" Grid.Row="1" FontFamily="Cascadia Mono, Consolas" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap" BorderBrush="{DynamicResource Line}" Padding="12,10" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" AutomationProperties.Name="Configuration file"/>
+                        <TextBox x:Name="TxtXmlPreview" FlowDirection="LeftToRight" Grid.Row="1" FontFamily="Cascadia Mono, Consolas" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap" BorderBrush="{DynamicResource Line}" Padding="12,10" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" AutomationProperties.Name="Configuration file"/>
                     </Grid>
                 </TabItem>
 
@@ -2173,7 +2498,8 @@ $EmbeddedMainWindowXaml = @'
                 </Grid.RowDefinitions>
 
                 <DockPanel Margin="0,0,0,16">
-                    <Button x:Name="BtnTheme" DockPanel.Dock="Right" Content="Light theme" Style="{StaticResource QuietButton}" Margin="0,0,-10,0"/>
+                    <Button x:Name="BtnLanguage" DockPanel.Dock="Right" Style="{StaticResource QuietButton}" Margin="0,0,-10,0"/>
+                    <Button x:Name="BtnTheme" DockPanel.Dock="Right" Style="{StaticResource QuietButton}"/>
                     <Button x:Name="BtnReset" Content="Start over" Style="{StaticResource QuietButton}" HorizontalAlignment="Left" Margin="-10,0,0,0" ToolTip="Go back to the recommended setup: Office 2024, 64-bit, core apps"/>
                 </DockPanel>
 
@@ -2189,6 +2515,11 @@ $EmbeddedMainWindowXaml = @'
                 </ScrollViewer>
 
                 <StackPanel Grid.Row="2" Margin="0,14,0,0">
+                    <StackPanel x:Name="LicensePanel" Margin="0,0,0,16">
+                        <TextBlock Style="{StaticResource Hint}" Text="Office needs a license after it is installed."/>
+                        <Button x:Name="BtnActivate" Content="Activate with my license" Style="{StaticResource SecondaryButton}" Margin="0,8,0,0" ToolTip="Opens Microsoft's activation guide in your browser"/>
+                        <Button x:Name="BtnRansomware" Content="No thanks, I gave to ransomware at home" Style="{StaticResource QuietButton}" FontSize="12" Padding="4,6" Margin="0,4,0,0"/>
+                    </StackPanel>
                     <StackPanel x:Name="AdminPanel" Visibility="Collapsed" Margin="0,0,0,14">
                         <TextBlock Style="{StaticResource Hint}" Text="Installing needs administrator rights."/>
                         <Button x:Name="BtnElevate" Content="Restart as administrator" Style="{StaticResource SecondaryButton}" Margin="0,8,0,0"/>

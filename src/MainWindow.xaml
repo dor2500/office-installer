@@ -125,7 +125,7 @@
                     <ControlTemplate TargetType="TextBox">
                         <Border x:Name="Box" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4">
                             <Grid>
-                                <TextBlock x:Name="Placeholder" Text="{TemplateBinding Tag}" Foreground="{DynamicResource Muted}" Margin="10,6,10,0" TextTrimming="CharacterEllipsis" IsHitTestVisible="False" Visibility="Collapsed"/>
+                                <TextBlock x:Name="Placeholder" Text="{TemplateBinding Tag}" Foreground="{DynamicResource Muted}" FlowDirection="{Binding FlowDirection, RelativeSource={RelativeSource AncestorType=TabControl}}" Margin="10,6,10,0" TextTrimming="CharacterEllipsis" IsHitTestVisible="False" Visibility="Collapsed"/>
                                 <ScrollViewer x:Name="PART_ContentHost"/>
                             </Grid>
                         </Border>
@@ -292,7 +292,7 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <Border x:Name="Box" Width="18" Height="18" CornerRadius="3" BorderThickness="1" BorderBrush="{DynamicResource LineStrong}" Background="{DynamicResource Field}" VerticalAlignment="Center">
-                                    <Path x:Name="Tick" Data="M2,6.5 L5.5,10 L12,3" Stroke="{DynamicResource OnInk}" StrokeThickness="2" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Path x:Name="Tick" FlowDirection="LeftToRight" Data="M2,6.5 L5.5,10 L12,3" Stroke="{DynamicResource OnInk}" StrokeThickness="2" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <ContentPresenter Grid.Column="1" Margin="11,0,0,0" VerticalAlignment="Center"/>
                             </Grid>
@@ -336,7 +336,7 @@
                                 </Grid.ColumnDefinitions>
                                 <TextBlock x:Name="Letter" Text="{Binding Letter}" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="26" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource Muted}"/>
                                 <TextBlock Grid.Column="1" Text="{Binding Short}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" Margin="2,0,6,0"/>
-                                <Path x:Name="Tick" Grid.Column="2" Data="M1,6.5 L4.5,10 L12,2" Stroke="White" StrokeThickness="2" VerticalAlignment="Center" Visibility="Collapsed"/>
+                                <Path x:Name="Tick" FlowDirection="LeftToRight" Grid.Column="2" Data="M1,6.5 L4.5,10 L12,2" Stroke="White" StrokeThickness="2" VerticalAlignment="Center" Visibility="Collapsed"/>
                             </Grid>
                         </Grid>
                         <ControlTemplate.Triggers>
@@ -511,7 +511,7 @@
                                             <ColumnDefinition Width="Auto"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBox x:Name="TxtMsiPath" Tag="ISO file or setup.exe" AutomationProperties.Name="Path to your ISO file or setup.exe"/>
+                                        <TextBox x:Name="TxtMsiPath" FlowDirection="LeftToRight" Tag="ISO file or setup.exe" AutomationProperties.Name="Path to your ISO file or setup.exe"/>
                                         <Button x:Name="BtnBrowseMsi" Grid.Column="1" Content="Browse" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0"/>
                                         <Button x:Name="BtnFindMsi" Grid.Column="2" Content="Search again" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0"/>
                                     </Grid>
@@ -655,7 +655,7 @@
                             <StackPanel Grid.Column="2">
                                 <TextBlock Text="License and source" Style="{StaticResource SectionTitle}" Margin="0,0,0,14"/>
                                 <TextBlock Text="Product key (optional)" Style="{StaticResource FieldLabel}"/>
-                                <TextBox x:Name="TxtProductKey" Tag="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX" CharacterCasing="Upper" AutomationProperties.Name="Product key"/>
+                                <TextBox x:Name="TxtProductKey" FlowDirection="LeftToRight" Tag="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX" CharacterCasing="Upper" AutomationProperties.Name="Product key"/>
                                 <TextBlock Text="Leave empty to sign in or activate later." Style="{StaticResource Hint}" Margin="0,5,0,18"/>
 
                                 <TextBlock Text="Folder for Office files (optional)" Style="{StaticResource FieldLabel}"/>
@@ -664,7 +664,7 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBox x:Name="TxtSourcePath" Tag="Stream from Microsoft" AutomationProperties.Name="Folder for Office files"/>
+                                    <TextBox x:Name="TxtSourcePath" FlowDirection="LeftToRight" Tag="Stream from Microsoft" AutomationProperties.Name="Folder for Office files"/>
                                     <Button x:Name="BtnBrowseSource" Grid.Column="1" Content="Browse" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0"/>
                                 </Grid>
                                 <TextBlock Text="Download only saves to this folder. Install then reads from it, so you can install offline." Style="{StaticResource Hint}" Margin="0,5,0,18"/>
@@ -689,7 +689,7 @@
                             </StackPanel>
                             <TextBlock Style="{StaticResource Hint}" VerticalAlignment="Center" Text="This is the file handed to Microsoft's setup. It updates as you change your choices."/>
                         </DockPanel>
-                        <TextBox x:Name="TxtXmlPreview" Grid.Row="1" FontFamily="Cascadia Mono, Consolas" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap" BorderBrush="{DynamicResource Line}" Padding="12,10" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" AutomationProperties.Name="Configuration file"/>
+                        <TextBox x:Name="TxtXmlPreview" FlowDirection="LeftToRight" Grid.Row="1" FontFamily="Cascadia Mono, Consolas" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap" BorderBrush="{DynamicResource Line}" Padding="12,10" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" AutomationProperties.Name="Configuration file"/>
                     </Grid>
                 </TabItem>
 
@@ -719,7 +719,8 @@
                 </Grid.RowDefinitions>
 
                 <DockPanel Margin="0,0,0,16">
-                    <Button x:Name="BtnTheme" DockPanel.Dock="Right" Content="Light theme" Style="{StaticResource QuietButton}" Margin="0,0,-10,0"/>
+                    <Button x:Name="BtnLanguage" DockPanel.Dock="Right" Style="{StaticResource QuietButton}" Margin="0,0,-10,0"/>
+                    <Button x:Name="BtnTheme" DockPanel.Dock="Right" Style="{StaticResource QuietButton}"/>
                     <Button x:Name="BtnReset" Content="Start over" Style="{StaticResource QuietButton}" HorizontalAlignment="Left" Margin="-10,0,0,0" ToolTip="Go back to the recommended setup: Office 2024, 64-bit, core apps"/>
                 </DockPanel>
 
@@ -735,6 +736,11 @@
                 </ScrollViewer>
 
                 <StackPanel Grid.Row="2" Margin="0,14,0,0">
+                    <StackPanel x:Name="LicensePanel" Margin="0,0,0,16">
+                        <TextBlock Style="{StaticResource Hint}" Text="Office needs a license after it is installed."/>
+                        <Button x:Name="BtnActivate" Content="Activate with my license" Style="{StaticResource SecondaryButton}" Margin="0,8,0,0" ToolTip="Opens Microsoft's activation guide in your browser"/>
+                        <Button x:Name="BtnRansomware" Content="No thanks, I gave to ransomware at home" Style="{StaticResource QuietButton}" FontSize="12" Padding="4,6" Margin="0,4,0,0"/>
+                    </StackPanel>
                     <StackPanel x:Name="AdminPanel" Visibility="Collapsed" Margin="0,0,0,14">
                         <TextBlock Style="{StaticResource Hint}" Text="Installing needs administrator rights."/>
                         <Button x:Name="BtnElevate" Content="Restart as administrator" Style="{StaticResource SecondaryButton}" Margin="0,8,0,0"/>

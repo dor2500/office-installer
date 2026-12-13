@@ -8,18 +8,21 @@ $srcDir = Join-Path $root 'src'
 $catalog    = Get-Content (Join-Path $srcDir 'OfficeCatalog.ps1') -Raw -Encoding UTF8
 $configGen  = Get-Content (Join-Path $srcDir 'ConfigGenerator.ps1') -Raw -Encoding UTF8
 $deployEng  = Get-Content (Join-Path $srcDir 'DeploymentEngine.ps1') -Raw -Encoding UTF8
+$strings    = Get-Content (Join-Path $srcDir 'Strings.ps1') -Raw -Encoding UTF8
 $guiCtrl    = Get-Content (Join-Path $srcDir 'GuiController.ps1') -Raw -Encoding UTF8
 $xaml       = Get-Content (Join-Path $srcDir 'MainWindow.xaml') -Raw -Encoding UTF8
 
 # Keep the bundle pure ASCII. Windows PowerShell 5.1 reads a BOM-less file as ANSI, which garbles the
 # native language names when install.ps1 is run from disk (and a BOM would break `irm | iex`).
-$catalog = [regex]::Replace($catalog, "'([^'\r\n]*[^\x00-\x7F][^'\r\n]*)'", {
+$escape = { param($text) [regex]::Replace($text, "'([^'\r\n]*[^\x00-\x7F][^'\r\n]*)'", {
     param($m)
     $escaped = -join ($m.Groups[1].Value.ToCharArray() | ForEach-Object {
         if ([int]$_ -gt 127) { '\u{0:x4}' -f [int]$_ } else { [regex]::Escape([string]$_) }
     })
     "([regex]::Unescape('$escaped'))"
-})
+}) }
+$catalog = & $escape $catalog
+$strings = & $escape $strings
 
 $bundle = @"
 # Microsoft Office Custom Installer GUI (2007 - 2024 and Microsoft 365)
@@ -47,6 +50,10 @@ $configGen
 
 #region DeploymentEngine
 $deployEng
+#endregion
+
+#region Strings
+$strings
 #endregion
 
 #region GuiController

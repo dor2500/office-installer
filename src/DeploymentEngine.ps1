@@ -178,7 +178,7 @@ function Invoke-OfficeDeployment {
 
     if ($Engine -eq 'MSI') {
         if ([string]::IsNullOrWhiteSpace($MsiSetupPath) -or -not (Test-Path $MsiSetupPath)) {
-            throw "Legacy Office 2007/2010 requires a valid path to setup.exe (from your ISO or extracted installer folder)."
+            throw 'There is no file at that path.'
         }
 
         $image = $null

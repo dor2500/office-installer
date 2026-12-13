@@ -6,12 +6,13 @@ param([string]$OutDir = (Join-Path $PSScriptRoot 'screenshots'))
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-foreach ($file in 'OfficeCatalog', 'ConfigGenerator', 'DeploymentEngine', 'GuiController') {
+foreach ($file in 'OfficeCatalog', 'ConfigGenerator', 'DeploymentEngine', 'Strings', 'GuiController') {
     . (Join-Path $root "src\$file.ps1")
 }
 
 # Screenshots never install anything and look the same on every PC
 function Test-IsAdministrator { return $true }
+function Get-OfficeInstallerDefaultLanguage { return 'en' }
 function Test-SystemDarkTheme { return $true }
 function Find-LegacyOfficeSource { return 'D:\setup.exe' }
 function Invoke-OfficeDeployment {
@@ -76,6 +77,15 @@ Start-OfficeInstallerGui -XamlContent ([System.IO.File]::ReadAllText((Join-Path 
         & $click $controls.BtnReset
         & $click $controls.BtnTheme
         & $shoot 'apps-light'
+        & $click $controls.BtnLanguage
+        & $shoot 'hebrew-light'
+        & $click $controls.BtnTheme
+        & $shoot 'hebrew-dark'
+        $controls.MainTabs.SelectedItem = $controls.TabOptions
+        & $shoot 'hebrew-options'
+        $controls.MainTabs.SelectedItem = $controls.TabApps
+        & $click $controls.BtnTheme
+        & $click $controls.BtnLanguage
         $controls.LstVersion.SelectedIndex = 6
         $controls.BtnInstall.IsEnabled = $true # there is no real disc behind this picture
         $controls.TxtStatus.Visibility = 'Collapsed'
