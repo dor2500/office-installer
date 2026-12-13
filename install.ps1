@@ -1,10 +1,6 @@
-﻿<#
-.SYNOPSIS
-    Microsoft Office Custom Installer GUI (2007 - 2024 & Microsoft 365)
-.DESCRIPTION
-    Run directly via PowerShell:
-    irm https://raw.githubusercontent.com/dor2500/office-installer/main/install.ps1 | iex
-#>
+# Microsoft Office Custom Installer GUI (2007 - 2024 and Microsoft 365)
+# Run directly via PowerShell:
+# irm https://raw.githubusercontent.com/dor2500/office-installer/main/install.ps1 | iex
 
 $ErrorActionPreference = 'Stop'
 

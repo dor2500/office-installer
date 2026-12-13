@@ -12,13 +12,9 @@ $guiCtrl    = Get-Content (Join-Path $srcDir 'GuiController.ps1') -Raw -Encoding
 $xaml       = Get-Content (Join-Path $srcDir 'MainWindow.xaml') -Raw -Encoding UTF8
 
 $bundle = @"
-<#
-.SYNOPSIS
-    Microsoft Office Custom Installer GUI (2007 - 2024 & Microsoft 365)
-.DESCRIPTION
-    Run directly via PowerShell:
-    irm https://raw.githubusercontent.com/dor2500/office-installer/main/install.ps1 | iex
-#>
+# Microsoft Office Custom Installer GUI (2007 - 2024 and Microsoft 365)
+# Run directly via PowerShell:
+# irm https://raw.githubusercontent.com/dor2500/office-installer/main/install.ps1 | iex
 
 `$ErrorActionPreference = 'Stop'
 
@@ -64,6 +60,7 @@ Start-OfficeInstallerGui -XamlContent `$EmbeddedMainWindowXaml
 "@
 
 $outPath = Join-Path $root 'install.ps1'
-$utf8Bom = [System.Text.UTF8Encoding]::new($true)
-[System.IO.File]::WriteAllText($outPath, $bundle, $utf8Bom)
+# IMPORTANT: No UTF-8 BOM so Windows PowerShell 5.1 `irm ... | iex` parses cleanly
+$utf8NoBom = [System.Text.UTF8Encoding]::new($false)
+[System.IO.File]::WriteAllText($outPath, $bundle, $utf8NoBom)
 Write-Host "Built $outPath successfully." -ForegroundColor Green
