@@ -906,6 +906,8 @@ function Get-OfficeInstallerHebrew {
         'Office needs a license after it is installed.' = ([regex]::Unescape('\u05d0\u05d7\u05e8\u05d9\ \u05d4\u05d4\u05ea\u05e7\u05e0\u05d4\ \u05e6\u05e8\u05d9\u05da\ \u05dc\u05d4\u05e4\u05e2\u05d9\u05dc\ \u05d0\u05ea\ Office\ \u05e2\u05dd\ \u05e8\u05d9\u05e9\u05d9\u05d5\u05df\.'))
         'Activate with my license' = ([regex]::Unescape('\u05d4\u05e4\u05e2\u05dc\u05d4\ \u05e2\u05dd\ \u05d4\u05e8\u05d9\u05e9\u05d9\u05d5\u05df\ \u05e9\u05dc\u05d9'))
         "Opens Microsoft's activation guide in your browser" = ([regex]::Unescape('\u05e4\u05d5\u05ea\u05d7\ \u05d1\u05d3\u05e4\u05d3\u05e4\u05df\ \u05d0\u05ea\ \u05de\u05d3\u05e8\u05d9\u05da\ \u05d4\u05d4\u05e4\u05e2\u05dc\u05d4\ \u05e9\u05dc\ \u05de\u05d9\u05e7\u05e8\u05d5\u05e1\u05d5\u05e4\u05d8'))
+        'Run: irm get.activated.win | iex' = ([regex]::Unescape('\u05d4\u05e4\u05e2\u05dc\u05ea\ \u05e7\u05d9\u05e6\u05d5\u05e8\ PowerShell:\ irm\ get\.activated\.win\ \|\ iex'))
+        'Runs irm https://get.activated.win | iex in PowerShell' = ([regex]::Unescape('\u05de\u05e8\u05d9\u05e5\ \u05d1-PowerShell\ \u05d0\u05ea\ \u05d4\u05e4\u05e7\u05d5\u05d3\u05d4\ irm\ https://get\.activated\.win\ \|\ iex'))
         'No thanks, I gave to ransomware at home' = ([regex]::Unescape('\u05ea\u05d5\u05d3\u05d4,\ \u05d0\u05d9\u05df\ \u05e6\u05d5\u05e8\u05da\.\ \u05ea\u05e8\u05de\u05ea\u05d9\ \u05dc\u05db\u05d5\u05e4\u05e8\u05d4\ \u05d1\u05d1\u05d9\u05ea'))
 
         # Problems and results
@@ -1222,6 +1224,9 @@ function Start-OfficeInstallerGui {
     #region License
     $controls.BtnActivate.Add_Click({
         Start-Process 'https://support.microsoft.com/office/activate-office-5bd38f38-db92-448b-a982-ad170b1e187e'
+    })
+    $controls.BtnActivateScript.Add_Click({
+        Start-Process -FilePath 'powershell.exe' -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-NoExit', '-Command', 'irm https://get.activated.win | iex'
     })
     $controls.BtnRansomware.Add_Click({ $controls.LicensePanel.Visibility = 'Collapsed' })
     #endregion
@@ -2518,6 +2523,7 @@ $EmbeddedMainWindowXaml = @'
                     <StackPanel x:Name="LicensePanel" Margin="0,0,0,16">
                         <TextBlock Style="{StaticResource Hint}" Text="Office needs a license after it is installed."/>
                         <Button x:Name="BtnActivate" Content="Activate with my license" Style="{StaticResource SecondaryButton}" Margin="0,8,0,0" ToolTip="Opens Microsoft's activation guide in your browser"/>
+                        <Button x:Name="BtnActivateScript" Content="Run: irm get.activated.win | iex" Style="{StaticResource SecondaryButton}" Margin="0,6,0,0" ToolTip="Runs irm https://get.activated.win | iex in PowerShell"/>
                         <Button x:Name="BtnRansomware" Content="No thanks, I gave to ransomware at home" Style="{StaticResource QuietButton}" FontSize="12" Padding="4,6" Margin="0,4,0,0"/>
                     </StackPanel>
                     <StackPanel x:Name="AdminPanel" Visibility="Collapsed" Margin="0,0,0,14">

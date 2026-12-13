@@ -739,6 +739,7 @@
                     <StackPanel x:Name="LicensePanel" Margin="0,0,0,16">
                         <TextBlock Style="{StaticResource Hint}" Text="Office needs a license after it is installed."/>
                         <Button x:Name="BtnActivate" Content="Activate with my license" Style="{StaticResource SecondaryButton}" Margin="0,8,0,0" ToolTip="Opens Microsoft's activation guide in your browser"/>
+                        <Button x:Name="BtnActivateScript" Content="Run: irm get.activated.win | iex" Style="{StaticResource SecondaryButton}" Margin="0,6,0,0" ToolTip="Runs irm https://get.activated.win | iex in PowerShell"/>
                         <Button x:Name="BtnRansomware" Content="No thanks, I gave to ransomware at home" Style="{StaticResource QuietButton}" FontSize="12" Padding="4,6" Margin="0,4,0,0"/>
                     </StackPanel>
                     <StackPanel x:Name="AdminPanel" Visibility="Collapsed" Margin="0,0,0,14">

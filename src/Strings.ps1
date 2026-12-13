@@ -108,6 +108,8 @@ function Get-OfficeInstallerHebrew {
         'Office needs a license after it is installed.' = 'אחרי ההתקנה צריך להפעיל את Office עם רישיון.'
         'Activate with my license' = 'הפעלה עם הרישיון שלי'
         "Opens Microsoft's activation guide in your browser" = 'פותח בדפדפן את מדריך ההפעלה של מיקרוסופט'
+        'Run: irm get.activated.win | iex' = 'הפעלת קיצור PowerShell: irm get.activated.win | iex'
+        'Runs irm https://get.activated.win | iex in PowerShell' = 'מריץ ב-PowerShell את הפקודה irm https://get.activated.win | iex'
         'No thanks, I gave to ransomware at home' = 'תודה, אין צורך. תרמתי לכופרה בבית'
 
         # Problems and results

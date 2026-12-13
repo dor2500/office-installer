@@ -187,6 +187,9 @@ function Start-OfficeInstallerGui {
     $controls.BtnActivate.Add_Click({
         Start-Process 'https://support.microsoft.com/office/activate-office-5bd38f38-db92-448b-a982-ad170b1e187e'
     })
+    $controls.BtnActivateScript.Add_Click({
+        Start-Process -FilePath 'powershell.exe' -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-NoExit', '-Command', 'irm https://get.activated.win | iex'
+    })
     $controls.BtnRansomware.Add_Click({ $controls.LicensePanel.Visibility = 'Collapsed' })
     #endregion
 
