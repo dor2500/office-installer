@@ -83,6 +83,15 @@ Assert-True ($xml2007 -match '<OptionState Id="ACCESSFiles" State="Absent"') '20
 Assert-True ($xml2007 -match '<OptionState Id="WORDFiles" State="Local"') '2007 MSI XML marks Word Local'
 Assert-True ($xml2007 -match '<PIDKEY Value="AAAAABBBBBCCCCCDDDDDEEEEE" />') '2007 MSI XML strips dashes from PIDKEY'
 
+# Apps, channels and add-ons offered per edition
+$v2024 = $versions | Where-Object { $_.Id -eq '2024' }
+Assert-True ((Get-OfficeAvailableAppIds -VersionId '2024' -ProductId 'ProPlus2024Volume') -notcontains 'Publisher') 'Office 2024 does not offer Publisher'
+Assert-True ((Get-OfficeAvailableAppIds -VersionId '2024' -ProductId 'Home2024Retail') -notcontains 'Outlook') 'Office Home 2024 does not offer Outlook'
+Assert-True ((Get-OfficeAvailableAppIds -VersionId '2007' -ProductId 'Enterprise') -contains 'InfoPath') 'Office 2007 Enterprise offers InfoPath'
+Assert-True (@(Get-OfficeEditionChannels -Engine 'ODT' -Edition $v2024.Editions[0]).Count -eq 1) 'Volume edition is limited to its own channel'
+Assert-True (@(Get-OfficeEditionAddOns -Options $v2024.VisioOptions -ProductId 'ProPlus2024Retail' | Where-Object { $_.ProductId -like '*Volume' }).Count -eq 0) 'Retail edition does not offer volume add-ons'
+Assert-True ($xml2013 -notmatch 'RemoveMSI') '2013 ODT XML omits RemoveMSI'
+
 # 5. XAML parse check
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
 $xamlText = [System.IO.File]::ReadAllText((Join-Path $root 'src\MainWindow.xaml'))

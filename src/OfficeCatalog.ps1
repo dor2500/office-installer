@@ -8,6 +8,9 @@ function Get-OfficeVersionsCatalog {
     return @(
         [PSCustomObject]@{
             Id             = 'M365'
+            ShortName      = '365'
+            ProductName    = 'Microsoft 365'
+            SupportEnds    = ''
             DisplayName    = 'Microsoft 365 (Office 365)'
             Year           = 365
             Engine         = 'ODT'
@@ -30,6 +33,9 @@ function Get-OfficeVersionsCatalog {
         },
         [PSCustomObject]@{
             Id             = '2024'
+            ShortName      = '2024'
+            ProductName    = 'Office 2024'
+            SupportEnds    = '2029-10-09'
             DisplayName    = 'Office 2024'
             Year           = 2024
             Engine         = 'ODT'
@@ -56,6 +62,9 @@ function Get-OfficeVersionsCatalog {
         },
         [PSCustomObject]@{
             Id             = '2021'
+            ShortName      = '2021'
+            ProductName    = 'Office 2021'
+            SupportEnds    = '2026-10-13'
             DisplayName    = 'Office 2021'
             Year           = 2021
             Engine         = 'ODT'
@@ -82,6 +91,9 @@ function Get-OfficeVersionsCatalog {
         },
         [PSCustomObject]@{
             Id             = '2019'
+            ShortName      = '2019'
+            ProductName    = 'Office 2019'
+            SupportEnds    = '2025-10-14'
             DisplayName    = 'Office 2019'
             Year           = 2019
             Engine         = 'ODT'
@@ -108,6 +120,9 @@ function Get-OfficeVersionsCatalog {
         },
         [PSCustomObject]@{
             Id             = '2016'
+            ShortName      = '2016'
+            ProductName    = 'Office 2016'
+            SupportEnds    = '2025-10-14'
             DisplayName    = 'Office 2016'
             Year           = 2016
             Engine         = 'ODT'
@@ -131,6 +146,9 @@ function Get-OfficeVersionsCatalog {
         },
         [PSCustomObject]@{
             Id             = '2013'
+            ShortName      = '2013'
+            ProductName    = 'Office 2013'
+            SupportEnds    = '2023-04-11'
             DisplayName    = 'Office 2013'
             Year           = 2013
             Engine         = 'ODT2013'
@@ -153,6 +171,9 @@ function Get-OfficeVersionsCatalog {
         },
         [PSCustomObject]@{
             Id             = '2010'
+            ShortName      = '2010'
+            ProductName    = 'Office 2010'
+            SupportEnds    = '2020-10-13'
             DisplayName    = 'Office 2010 (Legacy MSI)'
             Year           = 2010
             Engine         = 'MSI'
@@ -173,6 +194,9 @@ function Get-OfficeVersionsCatalog {
         },
         [PSCustomObject]@{
             Id             = '2007'
+            ShortName      = '2007'
+            ProductName    = 'Office 2007'
+            SupportEnds    = '2017-10-10'
             DisplayName    = 'Office 2007 (Legacy MSI)'
             Year           = 2007
             Engine         = 'MSI'
@@ -199,20 +223,78 @@ function Get-OfficeAppsCatalog {
     param()
 
     return @(
-        [PSCustomObject]@{ Id = 'Word';       Name = 'Microsoft Word';              OdtExcludeId = 'Word';       MsiOptionId = 'WORDFiles';       DefaultSelected = $true;  Category = 'Core' },
-        [PSCustomObject]@{ Id = 'Excel';      Name = 'Microsoft Excel';             OdtExcludeId = 'Excel';      MsiOptionId = 'EXCELFiles';      DefaultSelected = $true;  Category = 'Core' },
-        [PSCustomObject]@{ Id = 'PowerPoint'; Name = 'Microsoft PowerPoint';        OdtExcludeId = 'PowerPoint'; MsiOptionId = 'PPTFiles';        DefaultSelected = $true;  Category = 'Core' },
-        [PSCustomObject]@{ Id = 'Outlook';    Name = 'Microsoft Outlook';           OdtExcludeId = 'Outlook';    MsiOptionId = 'OUTLOOKFiles';    DefaultSelected = $true;  Category = 'Core' },
-        [PSCustomObject]@{ Id = 'OneNote';    Name = 'Microsoft OneNote';           OdtExcludeId = 'OneNote';    MsiOptionId = 'OneNoteFiles';    DefaultSelected = $true;  Category = 'Core' },
-        [PSCustomObject]@{ Id = 'Access';     Name = 'Microsoft Access';            OdtExcludeId = 'Access';     MsiOptionId = 'ACCESSFiles';     DefaultSelected = $false; Category = 'Extra' },
-        [PSCustomObject]@{ Id = 'Publisher';  Name = 'Microsoft Publisher';         OdtExcludeId = 'Publisher';  MsiOptionId = 'PUBPrimary';      DefaultSelected = $false; Category = 'Extra' },
-        [PSCustomObject]@{ Id = 'Teams';      Name = 'Microsoft Teams';             OdtExcludeId = 'Teams';      MsiOptionId = '';                DefaultSelected = $false; Category = 'Extra' },
-        [PSCustomObject]@{ Id = 'OneDrive';   Name = 'OneDrive Desktop';            OdtExcludeId = 'OneDrive';   MsiOptionId = '';                DefaultSelected = $false; Category = 'Extra' },
-        [PSCustomObject]@{ Id = 'Lync';       Name = 'Skype for Business / Lync';   OdtExcludeId = 'Lync';       MsiOptionId = '';                DefaultSelected = $false; Category = 'Extra' },
-        [PSCustomObject]@{ Id = 'Groove';     Name = 'OneDrive for Business (Groove)'; OdtExcludeId = 'Groove';  MsiOptionId = 'GrooveFiles';     DefaultSelected = $false; Category = 'Extra' },
-        [PSCustomObject]@{ Id = 'InfoPath';   Name = 'Microsoft InfoPath (Legacy)'; OdtExcludeId = 'InfoPath';   MsiOptionId = 'XDOCSFiles';      DefaultSelected = $false; Category = 'Legacy' },
-        [PSCustomObject]@{ Id = 'Bing';       Name = 'Bing Search Extension';       OdtExcludeId = 'Bing';       MsiOptionId = '';                DefaultSelected = $false; Category = 'Extra' }
+        [PSCustomObject]@{ Id = 'Word'; Name = 'Microsoft Word'; Short = 'Word'; Letter = 'W'; Color = '#185ABD'; OdtExcludeId = 'Word'; MsiOptionId = 'WORDFiles'; DefaultSelected = $true; Category = 'Core' },
+        [PSCustomObject]@{ Id = 'Excel'; Name = 'Microsoft Excel'; Short = 'Excel'; Letter = 'X'; Color = '#107C41'; OdtExcludeId = 'Excel'; MsiOptionId = 'EXCELFiles'; DefaultSelected = $true; Category = 'Core' },
+        [PSCustomObject]@{ Id = 'PowerPoint'; Name = 'Microsoft PowerPoint'; Short = 'PowerPoint'; Letter = 'P'; Color = '#C43E1C'; OdtExcludeId = 'PowerPoint'; MsiOptionId = 'PPTFiles'; DefaultSelected = $true; Category = 'Core' },
+        [PSCustomObject]@{ Id = 'Outlook'; Name = 'Microsoft Outlook'; Short = 'Outlook'; Letter = 'O'; Color = '#0F6CBD'; OdtExcludeId = 'Outlook'; MsiOptionId = 'OUTLOOKFiles'; DefaultSelected = $true; Category = 'Core' },
+        [PSCustomObject]@{ Id = 'OneNote'; Name = 'Microsoft OneNote'; Short = 'OneNote'; Letter = 'N'; Color = '#7719AA'; OdtExcludeId = 'OneNote'; MsiOptionId = 'OneNoteFiles'; DefaultSelected = $true; Category = 'Core' },
+        [PSCustomObject]@{ Id = 'Access'; Name = 'Microsoft Access'; Short = 'Access'; Letter = 'A'; Color = '#A4262C'; OdtExcludeId = 'Access'; MsiOptionId = 'ACCESSFiles'; DefaultSelected = $false; Category = 'Extra' },
+        [PSCustomObject]@{ Id = 'Publisher'; Name = 'Microsoft Publisher'; Short = 'Publisher'; Letter = 'P'; Color = '#077568'; OdtExcludeId = 'Publisher'; MsiOptionId = 'PUBPrimary'; DefaultSelected = $false; Category = 'Extra' },
+        [PSCustomObject]@{ Id = 'Teams'; Name = 'Microsoft Teams'; Short = 'Teams'; Letter = 'T'; Color = '#5059C9'; OdtExcludeId = 'Teams'; MsiOptionId = ''; DefaultSelected = $false; Category = 'Extra' },
+        [PSCustomObject]@{ Id = 'OneDrive'; Name = 'OneDrive Desktop'; Short = 'OneDrive'; Letter = 'D'; Color = '#0364B8'; OdtExcludeId = 'OneDrive'; MsiOptionId = ''; DefaultSelected = $false; Category = 'Extra' },
+        [PSCustomObject]@{ Id = 'Lync'; Name = 'Skype for Business / Lync'; Short = 'Skype for Business'; Letter = 'S'; Color = '#00708F'; OdtExcludeId = 'Lync'; MsiOptionId = ''; DefaultSelected = $false; Category = 'Extra' },
+        [PSCustomObject]@{ Id = 'Groove'; Name = 'OneDrive for Business (Groove)'; Short = 'Groove'; Letter = 'G'; Color = '#3B5998'; OdtExcludeId = 'Groove'; MsiOptionId = 'GrooveFiles'; DefaultSelected = $false; Category = 'Extra' },
+        [PSCustomObject]@{ Id = 'InfoPath'; Name = 'Microsoft InfoPath (Legacy)'; Short = 'InfoPath'; Letter = 'I'; Color = '#742774'; OdtExcludeId = 'InfoPath'; MsiOptionId = 'XDOCSFiles'; DefaultSelected = $false; Category = 'Legacy' },
+        [PSCustomObject]@{ Id = 'Bing'; Name = 'Bing Search Extension'; Short = 'Bing search'; Letter = 'B'; Color = '#00695C'; OdtExcludeId = 'Bing'; MsiOptionId = ''; DefaultSelected = $false; Category = 'Extra' }
     )
+}
+
+function Get-OfficeAvailableAppIds {
+    # Apps that ship with an edition, so the GUI never offers one that cannot be installed.
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)][string]$VersionId,
+        [Parameter(Mandatory)][string]$ProductId
+    )
+
+    $base = @('Word', 'Excel', 'PowerPoint', 'OneNote')
+    if ($ProductId -match '^Home(Student)?(20\d\d)?Retail$') { $ids = $base }
+    elseif ($ProductId -match '^HomeBusiness') { $ids = $base + 'Outlook' }
+    elseif ($ProductId -match '^Standard') { $ids = $base + @('Outlook', 'Publisher') }
+    elseif ($ProductId -eq 'O365HomePremRetail') { $ids = $base + @('Outlook', 'Access') }
+    else { $ids = $base + @('Outlook', 'Access', 'Publisher', 'Lync', 'Groove') }
+
+    switch ($VersionId) {
+        # Publisher was retired in October 2026 and never shipped with Office 2024
+        'M365'  { $ids = @($ids -ne 'Publisher') + @('Teams', 'OneDrive', 'Bing') }
+        '2024'  { $ids = @($ids -ne 'Publisher') + 'OneDrive' }
+        '2021'  { $ids = $ids + @('Teams', 'OneDrive') }
+        '2019'  { $ids = $ids + @('Teams', 'OneDrive') }
+        '2016'  { $ids = $ids + 'OneDrive' }
+        default {
+            # InfoPath came with the Professional Plus and Enterprise suites up to 2013
+            if ($ProductId -match '^(ProPlus|Enterprise)') { $ids = $ids + 'InfoPath' }
+            if ($VersionId -ne '2013') { $ids = @($ids -ne 'Lync') }
+        }
+    }
+    return $ids
+}
+
+function Get-OfficeEditionAddOns {
+    # Volume and retail add-ons cannot be mixed with the other licence type in one installation.
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)][object[]]$Options,
+        [Parameter(Mandatory)][string]$ProductId
+    )
+
+    if ($ProductId -notmatch '20\d\d(Volume|Retail)$') { return $Options }
+    $licence = $Matches[1]
+    return @($Options | Where-Object { $_.ProductId -eq '' -or $_.ProductId.EndsWith($licence) })
+}
+
+function Get-OfficeEditionChannels {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)][string]$Engine,
+        [Parameter(Mandatory)][object]$Edition
+    )
+
+    if ($Engine -ne 'ODT') { return @() }
+    $all = Get-OfficeUpdateChannels
+    if ($Edition.Channel -like 'PerpetualVL*') { return @($all | Where-Object { $_.Id -eq $Edition.Channel }) }
+    $ids = if ($Edition.Channel -eq 'Broad') { @('Broad', 'Current', 'MonthlyEnterprise') } else { @('Current', 'MonthlyEnterprise', 'SemiAnnual') }
+    return @($all | Where-Object { $ids -contains $_.Id })
 }
 
 function Get-OfficeLanguagesCatalog {
@@ -259,12 +341,12 @@ function Get-OfficeUpdateChannels {
     param()
 
     return @(
-        [PSCustomObject]@{ Id = 'Current';           Name = 'Current Channel (Latest features)' },
-        [PSCustomObject]@{ Id = 'MonthlyEnterprise'; Name = 'Monthly Enterprise Channel' },
-        [PSCustomObject]@{ Id = 'SemiAnnual';        Name = 'Semi-Annual Enterprise Channel' },
-        [PSCustomObject]@{ Id = 'PerpetualVL2024';   Name = 'Office LTSC 2024 Perpetual VL' },
-        [PSCustomObject]@{ Id = 'PerpetualVL2021';   Name = 'Office LTSC 2021 Perpetual VL' },
-        [PSCustomObject]@{ Id = 'PerpetualVL2019';   Name = 'Office 2019 Perpetual VL' },
-        [PSCustomObject]@{ Id = 'Broad';             Name = 'Office 2016 C2R Broad' }
+        [PSCustomObject]@{ Id = 'Current';           Name = 'Current (newest features)' },
+        [PSCustomObject]@{ Id = 'MonthlyEnterprise'; Name = 'Monthly Enterprise' },
+        [PSCustomObject]@{ Id = 'SemiAnnual';        Name = 'Semi-Annual Enterprise' },
+        [PSCustomObject]@{ Id = 'PerpetualVL2024';   Name = 'LTSC 2024 volume' },
+        [PSCustomObject]@{ Id = 'PerpetualVL2021';   Name = 'LTSC 2021 volume' },
+        [PSCustomObject]@{ Id = 'PerpetualVL2019';   Name = 'Office 2019 volume' },
+        [PSCustomObject]@{ Id = 'Broad';             Name = 'Semi-Annual (Broad)' }
     )
 }

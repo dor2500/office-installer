@@ -1,108 +1,109 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Office Installer (2007 - 2024 &amp; M365)"
-        Height="760" Width="1120"
-        MinHeight="660" MinWidth="960"
+        Title="Office Installer"
+        Height="800" Width="1200"
+        MinHeight="620" MinWidth="1040"
         WindowStartupLocation="CenterScreen"
-        Background="#0F172A"
-        Foreground="#F8FAFC"
-        FontFamily="Segoe UI">
+        Background="{DynamicResource Canvas}"
+        Foreground="{DynamicResource Ink}"
+        FontFamily="Segoe UI Variable Text, Segoe UI"
+        FontSize="13"
+        UseLayoutRounding="True">
 
     <Window.Resources>
-        <SolidColorBrush x:Key="BgPrimary" Color="#0F172A"/>
-        <SolidColorBrush x:Key="BgCard" Color="#1E293B"/>
-        <SolidColorBrush x:Key="BgInput" Color="#0B1220"/>
-        <SolidColorBrush x:Key="BorderSubtle" Color="#334155"/>
-        <SolidColorBrush x:Key="AccentBlue" Color="#3B82F6"/>
-        <SolidColorBrush x:Key="AccentBlueHover" Color="#2563EB"/>
-        <SolidColorBrush x:Key="TextPrimary" Color="#F8FAFC"/>
-        <SolidColorBrush x:Key="TextMuted" Color="#94A3B8"/>
+        <!-- Dark palette. GuiController.ps1 swaps these brushes for the light theme. -->
+        <SolidColorBrush x:Key="Canvas" Color="#252423"/>
+        <SolidColorBrush x:Key="Surface" Color="#2F2E2D"/>
+        <SolidColorBrush x:Key="Field" Color="#1B1A19"/>
+        <SolidColorBrush x:Key="Hover" Color="#3B3A39"/>
+        <SolidColorBrush x:Key="Line" Color="#484644"/>
+        <SolidColorBrush x:Key="LineStrong" Color="#8A8886"/>
+        <SolidColorBrush x:Key="Ink" Color="#F3F2F1"/>
+        <SolidColorBrush x:Key="InkHover" Color="#D2D0CE"/>
+        <SolidColorBrush x:Key="OnInk" Color="#1B1A19"/>
+        <SolidColorBrush x:Key="Muted" Color="#BEBBB8"/>
+        <SolidColorBrush x:Key="Good" Color="#7FD18B"/>
+        <SolidColorBrush x:Key="Warn" Color="#F2C661"/>
+        <SolidColorBrush x:Key="Bad" Color="#FF9F94"/>
 
-        <Style TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#F8FAFC"/>
-        </Style>
-
-        <Style TargetType="CheckBox">
-            <Setter Property="Foreground" Value="#E2E8F0"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Margin" Value="0,4,0,4"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="Cursor" Value="Hand"/>
-        </Style>
-
-        <Style TargetType="RadioButton">
-            <Setter Property="Foreground" Value="#E2E8F0"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="Cursor" Value="Hand"/>
-        </Style>
-
-        <Style TargetType="TextBox">
-            <Setter Property="Background" Value="#0B1220"/>
-            <Setter Property="Foreground" Value="#F8FAFC"/>
-            <Setter Property="BorderBrush" Value="#334155"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="8,6"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="CaretBrush" Value="#F8FAFC"/>
-        </Style>
-
-        <Style TargetType="ComboBox">
-            <Setter Property="Background" Value="#0B1220"/>
-            <Setter Property="Foreground" Value="#0F172A"/>
-            <Setter Property="BorderBrush" Value="#334155"/>
-            <Setter Property="Padding" Value="8,6"/>
-            <Setter Property="FontSize" Value="13"/>
-        </Style>
-
-        <Style x:Key="PrimaryButton" TargetType="Button">
-            <Setter Property="Background" Value="#3B82F6"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="18,10"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
+        <Style x:Key="FocusRing">
+            <Setter Property="Control.Template">
                 <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#2563EB"/>
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="border" Property="Background" Value="#334155"/>
-                                <Setter Property="Foreground" Value="#64748B"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
+                    <ControlTemplate>
+                        <Rectangle Margin="-3" RadiusX="6" RadiusY="6" Stroke="{DynamicResource Ink}" StrokeThickness="2"/>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
 
-        <Style x:Key="SecondaryButton" TargetType="Button">
-            <Setter Property="Background" Value="#1E293B"/>
-            <Setter Property="Foreground" Value="#E2E8F0"/>
-            <Setter Property="BorderBrush" Value="#334155"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="12,7"/>
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
             <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Margin" Value="0,0,0,5"/>
+        </Style>
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+
+        <!-- Buttons -->
+        <Style x:Key="SecondaryButton" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource LineStrong}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12,6"/>
             <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                        <Border x:Name="Box" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4" Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#334155"/>
+                                <Setter TargetName="Box" Property="Background" Value="{DynamicResource Hover}"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="border" Property="Opacity" Value="0.5"/>
+                                <Setter TargetName="Box" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="QuietButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Padding" Value="10,6"/>
+        </Style>
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource OnInk}"/>
+            <Setter Property="Background" Value="{DynamicResource Ink}"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="16,12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Box" Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="{DynamicResource InkHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Box" Property="Background" Value="{DynamicResource Hover}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -110,29 +111,348 @@
             </Setter>
         </Style>
 
-        <Style TargetType="TabControl">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
-        </Style>
-
-        <Style TargetType="TabItem">
-            <Setter Property="Foreground" Value="#94A3B8"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Padding" Value="16,8"/>
+        <!-- Text box. Tag holds the placeholder text. -->
+        <Style TargetType="TextBox">
+            <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+            <Setter Property="Background" Value="{DynamicResource Field}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource LineStrong}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource Ink}"/>
+            <Setter Property="SelectionBrush" Value="{DynamicResource LineStrong}"/>
+            <Setter Property="Padding" Value="7,6"/>
             <Setter Property="Template">
                 <Setter.Value>
-                    <ControlTemplate TargetType="TabItem">
-                        <Border x:Name="Border" Background="Transparent" BorderThickness="0,0,0,2" BorderBrush="Transparent" Padding="{TemplateBinding Padding}" Margin="0,0,8,0" Cursor="Hand">
-                            <ContentPresenter ContentSource="Header"/>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="Box" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4">
+                            <Grid>
+                                <TextBlock x:Name="Placeholder" Text="{TemplateBinding Tag}" Foreground="{DynamicResource Muted}" Margin="10,6,10,0" TextTrimming="CharacterEllipsis" IsHitTestVisible="False" Visibility="Collapsed"/>
+                                <ScrollViewer x:Name="PART_ContentHost"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Text" Value="">
+                                <Setter TargetName="Placeholder" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Ink}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Box" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Combo box. Tag holds the text shown when there is nothing to choose. -->
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+            <Setter Property="Padding" Value="10,7"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border x:Name="Box" Background="Transparent" CornerRadius="3" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Border" Property="BorderBrush" Value="#3B82F6"/>
-                                <Setter Property="Foreground" Value="#F8FAFC"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
                             </Trigger>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="{DynamicResource Hover}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="MaxDropDownHeight" Value="320"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid x:Name="Root">
+                            <ToggleButton Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border x:Name="Box" Background="{DynamicResource Field}" BorderBrush="{DynamicResource LineStrong}" BorderThickness="1" CornerRadius="4">
+                                            <Path HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,11,0" Data="M0,0 L4,4 L8,0" Stroke="{DynamicResource Ink}" StrokeThickness="1.4"/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Ink}"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <TextBlock x:Name="Placeholder" Text="{TemplateBinding Tag}" Foreground="{DynamicResource Muted}" Margin="11,0,28,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" IsHitTestVisible="False" Visibility="Collapsed"/>
+                            <ContentPresenter Margin="11,0,28,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                                              Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"/>
+                            <Popup x:Name="PART_Popup" AllowsTransparency="True" Focusable="False" Placement="Bottom" VerticalOffset="3"
+                                   IsOpen="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}}">
+                                <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource LineStrong}" BorderThickness="1" CornerRadius="4" Padding="3"
+                                        MinWidth="{Binding ActualWidth, ElementName=Root}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="HasItems" Value="False">
+                                <Setter TargetName="Placeholder" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Root" Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Scroll bars -->
+        <Style x:Key="ScrollPage" TargetType="RepeatButton">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RepeatButton"><Rectangle Fill="Transparent"/></ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ScrollThumb" TargetType="Thumb">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Thumb">
+                        <Border Background="Transparent">
+                            <Border x:Name="Bar" Background="{DynamicResource LineStrong}" CornerRadius="3" Margin="3" Opacity="0.7"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bar" Property="Opacity" Value="1"/></Trigger>
+                            <Trigger Property="IsDragging" Value="True"><Setter TargetName="Bar" Property="Opacity" Value="1"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="ScrollBar">
+            <Setter Property="Width" Value="12"/>
+            <Setter Property="MinWidth" Value="12"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Track x:Name="PART_Track" IsDirectionReversed="True">
+                            <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Style="{StaticResource ScrollPage}"/></Track.DecreaseRepeatButton>
+                            <Track.Thumb><Thumb Style="{StaticResource ScrollThumb}" MinHeight="28"/></Track.Thumb>
+                            <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Style="{StaticResource ScrollPage}"/></Track.IncreaseRepeatButton>
+                        </Track>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="Orientation" Value="Horizontal">
+                    <Setter Property="Width" Value="Auto"/>
+                    <Setter Property="MinWidth" Value="0"/>
+                    <Setter Property="Height" Value="12"/>
+                    <Setter Property="MinHeight" Value="12"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ScrollBar">
+                                <Track x:Name="PART_Track">
+                                    <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageLeftCommand" Style="{StaticResource ScrollPage}"/></Track.DecreaseRepeatButton>
+                                    <Track.Thumb><Thumb Style="{StaticResource ScrollThumb}" MinWidth="28"/></Track.Thumb>
+                                    <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageRightCommand" Style="{StaticResource ScrollPage}"/></Track.IncreaseRepeatButton>
+                                </Track>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Check box used for options and languages -->
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Padding" Value="8,7"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Border x:Name="Row" Background="Transparent" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="Box" Width="18" Height="18" CornerRadius="3" BorderThickness="1" BorderBrush="{DynamicResource LineStrong}" Background="{DynamicResource Field}" VerticalAlignment="Center">
+                                    <Path x:Name="Tick" Data="M2,6.5 L5.5,10 L12,3" Stroke="{DynamicResource OnInk}" StrokeThickness="2" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ContentPresenter Grid.Column="1" Margin="11,0,0,0" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Foreground" Value="#E2E8F0"/>
+                                <Setter TargetName="Row" Property="Background" Value="{DynamicResource Hover}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="{DynamicResource Ink}"/>
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Ink}"/>
+                                <Setter TargetName="Tick" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Row" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- App tile: fills with the app's own colour when it will be installed -->
+        <Style x:Key="AppTile" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Height" Value="64"/>
+            <Setter Property="Margin" Value="0,0,8,8"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Grid>
+                            <Border x:Name="Back" CornerRadius="5" BorderThickness="1" BorderBrush="{DynamicResource Line}" Background="{DynamicResource Surface}"/>
+                            <Border x:Name="Fill" CornerRadius="5" Background="{TemplateBinding Background}" Visibility="Collapsed"/>
+                            <Grid Margin="14,0,12,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="34"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="14"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="Letter" Text="{Binding Letter}" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="26" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource Muted}"/>
+                                <TextBlock Grid.Column="1" Text="{Binding Short}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" Margin="2,0,6,0"/>
+                                <Path x:Name="Tick" Grid.Column="2" Data="M1,6.5 L4.5,10 L12,2" Stroke="White" StrokeThickness="2" VerticalAlignment="Center" Visibility="Collapsed"/>
+                            </Grid>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Back" Property="Background" Value="{DynamicResource Hover}"/>
+                                <Setter TargetName="Fill" Property="Opacity" Value="0.88"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Fill" Property="Visibility" Value="Visible"/>
+                                <Setter TargetName="Tick" Property="Visibility" Value="Visible"/>
+                                <Setter TargetName="Letter" Property="Foreground" Value="White"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Two-way switch built from radio buttons -->
+        <Style TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Box" Background="{DynamicResource Field}" BorderBrush="{DynamicResource LineStrong}" BorderThickness="1" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Ink}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="{DynamicResource Ink}"/>
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Ink}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource OnInk}"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Box" Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Version strip -->
+        <Style x:Key="VersionItem" TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Box" Background="Transparent" CornerRadius="5" Padding="12,8,8,10">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="{DynamicResource Hover}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="{DynamicResource Ink}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource OnInk}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Box" Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Tabs -->
+        <Style TargetType="TabControl">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabControl">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1">
+                                <TabPanel IsItemsHost="True" Margin="0,0,0,-1"/>
+                            </Border>
+                            <ContentPresenter Grid.Row="1" ContentSource="SelectedContent" Margin="0,18,0,0"/>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="TabItem">
+            <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="Box" Background="Transparent" BorderBrush="Transparent" BorderThickness="0,0,0,3" Padding="2,8,2,8" Margin="0,0,26,0">
+                            <ContentPresenter ContentSource="Header"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Ink}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -141,245 +461,288 @@
         </Style>
     </Window.Resources>
 
-    <Grid Margin="18">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
+    <Grid x:Name="RootGrid" Background="{DynamicResource Canvas}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="316"/>
+        </Grid.ColumnDefinitions>
 
-        <!-- Header -->
-        <Border Grid.Row="0" Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="10" Padding="18,14" Margin="0,0,0,14">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0">
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="Microsoft Office Custom Installer" FontSize="20" FontWeight="Bold" Foreground="#F8FAFC"/>
-                        <Border x:Name="AdminBadge" Background="#14532D" CornerRadius="4" Padding="8,2" Margin="12,0,0,0" VerticalAlignment="Center">
-                            <TextBlock x:Name="AdminBadgeText" Text="Administrator" FontSize="11" FontWeight="SemiBold" Foreground="#86EFAC"/>
-                        </Border>
-                    </StackPanel>
-                    <TextBlock Text="Install Office 2007 - 2024 &amp; Microsoft 365 with custom apps, add-ons, and multi-language packs" FontSize="12" Foreground="#94A3B8" Margin="0,4,0,0"/>
-                </StackPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button x:Name="BtnElevate" Content="Restart as Admin" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Visibility="Collapsed"/>
-                    <Button x:Name="BtnPresetRecommended" Content="Recommended" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0"/>
-                    <Button x:Name="BtnPresetFull" Content="Full Suite" Style="{StaticResource SecondaryButton}"/>
-                </StackPanel>
-            </Grid>
-        </Border>
+        <!-- Choices -->
+        <Grid Margin="28,20,28,20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
 
-        <!-- Main Tabs -->
-        <TabControl x:Name="MainTabs" Grid.Row="1">
-            <!-- Tab 1: Office, Apps & Languages -->
-            <TabItem Header="1. Version, Apps &amp; Languages">
-                <Grid Margin="0,12,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="1.05*"/>
-                        <ColumnDefinition Width="1.1*"/>
-                        <ColumnDefinition Width="1.05*"/>
-                    </Grid.ColumnDefinitions>
+            <TextBlock Text="Which Office do you want to install?" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,14"/>
 
-                    <!-- Column 1: Version & Add-ons -->
-                    <Border Grid.Column="0" Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,10,0">
-                        <ScrollViewer VerticalScrollBarVisibility="Auto">
-                            <StackPanel>
-                                <TextBlock Text="Office Version &amp; Edition" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12"/>
+            <ListBox x:Name="LstVersion" Grid.Row="1" Background="Transparent" BorderThickness="0" Padding="0" Margin="-4,0,-4,14"
+                     ItemContainerStyle="{StaticResource VersionItem}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     ScrollViewer.VerticalScrollBarVisibility="Disabled" AutomationProperties.Name="Office version">
+                <ListBox.Template>
+                    <ControlTemplate TargetType="ListBox"><ItemsPresenter/></ControlTemplate>
+                </ListBox.Template>
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel>
+                            <TextBlock Text="{Binding ShortName}" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="25" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding SupportText}" FontSize="11" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
 
-                                <TextBlock Text="Office Version (2007 - 2024 / M365)" FontSize="12" Foreground="#94A3B8" Margin="0,0,0,4"/>
-                                <ComboBox x:Name="CmbVersion" Margin="0,0,0,12"/>
-
-                                <TextBlock Text="Edition / Product" FontSize="12" Foreground="#94A3B8" Margin="0,0,0,4"/>
-                                <ComboBox x:Name="CmbEdition" Margin="0,0,0,12"/>
-
-                                <TextBlock Text="Architecture" FontSize="12" Foreground="#94A3B8" Margin="0,0,0,4"/>
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                                    <RadioButton x:Name="RbArch64" Content="64-bit (Recommended)" IsChecked="True" Margin="0,0,16,0"/>
-                                    <RadioButton x:Name="RbArch32" Content="32-bit (x86)"/>
+            <TabControl x:Name="MainTabs" Grid.Row="2">
+                <TabItem x:Name="TabApps" Header="Apps">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,-14,0" Padding="0,0,14,0">
+                        <StackPanel Margin="0,0,0,4">
+                            <!-- Office 2007 / 2010 only -->
+                            <Border x:Name="MsiSourcePanel" BorderBrush="{DynamicResource Warn}" BorderThickness="3,0,0,0" Background="{DynamicResource Surface}" Padding="14,12" Margin="0,0,0,18" Visibility="Collapsed">
+                                <StackPanel>
+                                    <TextBlock x:Name="MsiTitle" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="MsiHint" Style="{StaticResource Hint}" Margin="0,3,0,10"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="TxtMsiPath" Tag="ISO file or setup.exe" AutomationProperties.Name="Path to your ISO file or setup.exe"/>
+                                        <Button x:Name="BtnBrowseMsi" Grid.Column="1" Content="Browse" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0"/>
+                                        <Button x:Name="BtnFindMsi" Grid.Column="2" Content="Search again" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0"/>
+                                    </Grid>
                                 </StackPanel>
+                            </Border>
 
-                                <TextBlock Text="Update Channel" FontSize="12" Foreground="#94A3B8" Margin="0,0,0,4"/>
-                                <ComboBox x:Name="CmbChannel" Margin="0,0,0,14"/>
+                            <Grid Margin="0,0,0,22">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1.7*"/>
+                                    <ColumnDefinition Width="16"/>
+                                    <ColumnDefinition Width="1.1*"/>
+                                    <ColumnDefinition Width="16"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Edition" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="CmbEdition" AutomationProperties.Name="Edition"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Update channel" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="CmbChannel" Tag="Not used by this version" AutomationProperties.Name="Update channel"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="4">
+                                    <TextBlock Text="Architecture" Style="{StaticResource FieldLabel}"/>
+                                    <UniformGrid Rows="1">
+                                        <RadioButton x:Name="RbArch64" Content="64-bit" IsChecked="True" Margin="0,0,3,0"/>
+                                        <RadioButton x:Name="RbArch32" Content="32-bit" Margin="3,0,0,0"/>
+                                    </UniformGrid>
+                                </StackPanel>
+                            </Grid>
 
-                                <!-- Legacy MSI Source Panel (2007/2010) -->
-                                <Border x:Name="MsiSourcePanel" Background="#0B1220" BorderBrush="#F59E0B" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,0,14" Visibility="Collapsed">
-                                    <StackPanel>
-                                        <TextBlock Text="Legacy MSI Setup Path (2007 / 2010)" FontSize="12" FontWeight="SemiBold" Foreground="#FBBF24"/>
-                                        <TextBlock Text="Microsoft no longer hosts public CDN downloads for 2007/2010. Select your extracted ISO folder or setup.exe:" TextWrapping="Wrap" FontSize="11" Foreground="#CBD5E1" Margin="0,4,0,8"/>
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                            </Grid.ColumnDefinitions>
-                                            <TextBox x:Name="TxtMsiPath" Grid.Column="0" Margin="0,0,6,0"/>
-                                            <Button x:Name="BtnBrowseMsi" Grid.Column="1" Content="Browse" Style="{StaticResource SecondaryButton}"/>
-                                        </Grid>
-                                    </StackPanel>
-                                </Border>
+                            <DockPanel Margin="0,0,0,10">
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button x:Name="BtnAppsCore" Content="Core apps" Style="{StaticResource QuietButton}"/>
+                                    <Button x:Name="BtnAppsAll" Content="Select all" Style="{StaticResource QuietButton}"/>
+                                    <Button x:Name="BtnAppsNone" Content="Clear" Style="{StaticResource QuietButton}" Margin="0,0,-10,0"/>
+                                </StackPanel>
+                                <TextBlock Text="Choose your apps" Style="{StaticResource SectionTitle}" VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <UniformGrid x:Name="AppsPanel" Columns="4" Margin="0,0,-8,0"/>
 
-                                <Separator Background="#334155" Margin="0,4,0,12"/>
-                                <TextBlock Text="Add-ons &amp; Companion Suites" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                            <Grid x:Name="AddOnsPanel" Margin="0,14,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="16"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Add Visio" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="CmbVisio" AutomationProperties.Name="Add Visio"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Add Project" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="CmbProject" AutomationProperties.Name="Add Project"/>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
 
-                                <TextBlock Text="Microsoft Visio" FontSize="12" Foreground="#94A3B8" Margin="0,0,0,4"/>
-                                <ComboBox x:Name="CmbVisio" Margin="0,0,0,10"/>
-
-                                <TextBlock Text="Microsoft Project" FontSize="12" Foreground="#94A3B8" Margin="0,0,0,4"/>
-                                <ComboBox x:Name="CmbProject" Margin="0,0,0,10"/>
-
-                                <CheckBox x:Name="ChkProofingTools" Content="Include Proofing Tools for selected languages"/>
+                <TabItem x:Name="TabLanguages" Header="Languages">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="260"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock x:Name="TxtLangCount" Text="2 selected" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="TxtLangSearch" Height="32" Tag="Search by name or code" AutomationProperties.Name="Search languages"/>
+                            </StackPanel>
+                            <Button x:Name="BtnLangClear" Grid.Column="1" Content="Clear selection" Style="{StaticResource SecondaryButton}" Height="32" VerticalAlignment="Bottom" Margin="8,0,0,0"/>
+                            <StackPanel Grid.Column="3">
+                                <TextBlock Text="Office opens in" Style="{StaticResource FieldLabel}"/>
+                                <ComboBox x:Name="CmbPrimaryLang" Tag="Choose a language below" AutomationProperties.Name="Office display language"/>
+                            </StackPanel>
+                        </Grid>
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="-8,0,-14,0" Padding="0,0,14,0">
+                            <StackPanel>
+                                <UniformGrid x:Name="LanguagesPanel" Columns="3"/>
+                                <TextBlock x:Name="TxtLangEmpty" Text="No language matches that search." Style="{StaticResource Hint}" Margin="8,12" Visibility="Collapsed"/>
                             </StackPanel>
                         </ScrollViewer>
-                    </Border>
-
-                    <!-- Column 2: Applications Selection -->
-                    <Border Grid.Column="1" Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,10,0">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
-
-                            <TextBlock Grid.Row="0" Text="Applications to Install" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8"/>
-
-                            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
-                                <Button x:Name="BtnAppsAll" Content="Select All" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0"/>
-                                <Button x:Name="BtnAppsCore" Content="Core Only" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0"/>
-                                <Button x:Name="BtnAppsNone" Content="Clear" Style="{StaticResource SecondaryButton}"/>
-                            </StackPanel>
-
-                            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
-                                <StackPanel x:Name="AppsPanel"/>
-                            </ScrollViewer>
-                        </Grid>
-                    </Border>
-
-                    <!-- Column 3: Languages Selection -->
-                    <Border Grid.Column="2" Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="10" Padding="16">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
-
-                            <Grid Grid.Row="0" Margin="0,0,0,8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="Languages" FontSize="15" FontWeight="SemiBold"/>
-                                <TextBlock x:Name="TxtLangCount" Grid.Column="1" Text="2 selected" FontSize="12" Foreground="#60A5FA" VerticalAlignment="Center"/>
-                            </Grid>
-
-                            <Grid Grid.Row="1" Margin="0,0,0,10">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBox x:Name="TxtLangSearch" Grid.Column="0" Margin="0,0,6,0" ToolTip="Search languages (e.g. Hebrew, English, ar-sa)"/>
-                                <Button x:Name="BtnLangClear" Grid.Column="1" Content="Clear" Style="{StaticResource SecondaryButton}"/>
-                            </Grid>
-
-                            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
-                                <StackPanel x:Name="LanguagesPanel"/>
-                            </ScrollViewer>
-                        </Grid>
-                    </Border>
-                </Grid>
-            </TabItem>
-
-            <!-- Tab 2: Advanced Options -->
-            <TabItem Header="2. Installation Options">
-                <Border Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="10" Padding="20" Margin="0,12,0,0">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-
-                        <StackPanel Grid.Column="0" Margin="0,0,18,0">
-                            <TextBlock Text="Deployment Behavior" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12"/>
-                            <CheckBox x:Name="ChkAcceptEula" Content="Automatically accept Microsoft License Terms (EULA)" IsChecked="True"/>
-                            <CheckBox x:Name="ChkSilentInstall" Content="Silent installation (hide Microsoft setup progress UI)"/>
-                            <CheckBox x:Name="ChkRemoveMsi" Content="Uninstall previous MSI Office versions before installing" IsChecked="True"/>
-                            <CheckBox x:Name="ChkEnableUpdates" Content="Enable automatic Office updates" IsChecked="True"/>
-
-                            <TextBlock Text="Optional Product Key (MAK / Retail Key)" FontSize="12" Foreground="#94A3B8" Margin="0,16,0,4"/>
-                            <TextBox x:Name="TxtProductKey" ToolTip="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"/>
-                        </StackPanel>
-
-                        <StackPanel Grid.Column="1">
-                            <TextBlock Text="Offline / Local Cache Options" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12"/>
-                            <TextBlock Text="Local SourcePath (optional — leave empty to stream from Microsoft CDN)" FontSize="12" Foreground="#94A3B8" Margin="0,0,0,4"/>
-                            <TextBox x:Name="TxtSourcePath" Margin="0,0,0,14"/>
-
-                            <TextBlock Text="Company / Organization Name (MSI 2007/2010)" FontSize="12" Foreground="#94A3B8" Margin="0,0,0,4"/>
-                            <TextBox x:Name="TxtCompanyName" Margin="0,0,0,16"/>
-
-                            <StackPanel Orientation="Horizontal">
-                                <Button x:Name="BtnExportXml" Content="Export configuration.xml" Style="{StaticResource SecondaryButton}"/>
-                            </StackPanel>
-                        </StackPanel>
                     </Grid>
-                </Border>
-            </TabItem>
+                </TabItem>
 
-            <!-- Tab 3: XML Preview & Log -->
-            <TabItem x:Name="TabPreviewLog" Header="3. XML Preview &amp; Log">
-                <Grid Margin="0,12,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-
-                    <Border Grid.Column="0" Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,10,0">
+                <TabItem x:Name="TabOptions" Header="Options">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="-8,0,-14,0" Padding="0,0,14,0">
                         <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
-                            <Grid Grid.Row="0" Margin="0,0,0,10">
-                                <TextBlock Text="Generated XML Configuration" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                <Button x:Name="BtnCopyXml" Content="Copy XML" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Right"/>
-                            </Grid>
-                            <TextBox x:Name="TxtXmlPreview" Grid.Row="1" FontFamily="Consolas" FontSize="12" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"/>
-                        </Grid>
-                    </Border>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.1*"/>
+                                <ColumnDefinition Width="36"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="During setup" Style="{StaticResource SectionTitle}" Margin="8,0,0,8"/>
+                                <CheckBox x:Name="ChkAcceptEula" IsChecked="True" AutomationProperties.Name="Accept the Microsoft license terms">
+                                    <StackPanel>
+                                        <TextBlock Text="Accept the Microsoft license terms"/>
+                                        <TextBlock Style="{StaticResource Hint}" Text="Setup won't stop to ask."/>
+                                    </StackPanel>
+                                </CheckBox>
+                                <CheckBox x:Name="ChkSilentInstall" AutomationProperties.Name="Install silently">
+                                    <StackPanel>
+                                        <TextBlock Text="Install silently"/>
+                                        <TextBlock Style="{StaticResource Hint}" Text="Hides Microsoft's own progress window."/>
+                                    </StackPanel>
+                                </CheckBox>
+                                <CheckBox x:Name="ChkRemoveMsi" IsChecked="True" AutomationProperties.Name="Remove older MSI versions of Office">
+                                    <StackPanel>
+                                        <TextBlock Text="Remove older MSI versions of Office"/>
+                                        <TextBlock Style="{StaticResource Hint}" Text="Uninstalls Office 2007 to 2016 copies that came from a disc or ISO."/>
+                                    </StackPanel>
+                                </CheckBox>
+                                <CheckBox x:Name="ChkEnableUpdates" IsChecked="True" AutomationProperties.Name="Keep Office up to date">
+                                    <StackPanel>
+                                        <TextBlock Text="Keep Office up to date"/>
+                                        <TextBlock Style="{StaticResource Hint}" Text="Office downloads updates from Microsoft in the background."/>
+                                    </StackPanel>
+                                </CheckBox>
+                                <CheckBox x:Name="ChkProofingTools" AutomationProperties.Name="Add proofing tools">
+                                    <StackPanel>
+                                        <TextBlock Text="Add proofing tools"/>
+                                        <TextBlock Style="{StaticResource Hint}" Text="Spelling and grammar for every language you selected."/>
+                                    </StackPanel>
+                                </CheckBox>
+                                <CheckBox x:Name="ChkServicePack" IsChecked="True" AutomationProperties.Name="Add Service Pack 2 to Office 2010">
+                                    <StackPanel>
+                                        <TextBlock Text="Add Service Pack 2 (Office 2010)"/>
+                                        <TextBlock Style="{StaticResource Hint}" Text="Downloads about 650 MB from Microsoft after Office is installed."/>
+                                    </StackPanel>
+                                </CheckBox>
+                            </StackPanel>
 
-                    <Border Grid.Column="1" Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="10" Padding="16">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
-                            <Grid Grid.Row="0" Margin="0,0,0,10">
-                                <TextBlock Text="Deployment Log" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                <Button x:Name="BtnClearLog" Content="Clear Log" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Right"/>
-                            </Grid>
-                            <TextBox x:Name="TxtLog" Grid.Row="1" FontFamily="Consolas" FontSize="12" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
-                        </Grid>
-                    </Border>
-                </Grid>
-            </TabItem>
-        </TabControl>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="License and source" Style="{StaticResource SectionTitle}" Margin="0,0,0,14"/>
+                                <TextBlock Text="Product key (optional)" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="TxtProductKey" Tag="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX" CharacterCasing="Upper" AutomationProperties.Name="Product key"/>
+                                <TextBlock Text="Leave empty to sign in or activate later." Style="{StaticResource Hint}" Margin="0,5,0,18"/>
 
-        <!-- Footer -->
-        <Border Grid.Row="2" Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="10" Padding="16,12" Margin="0,14,0,0">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                    <TextBlock x:Name="TxtStatus" Text="Ready. Select your Office version, apps, and languages." FontSize="13" Foreground="#CBD5E1"/>
-                </StackPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal">
-                    <Button x:Name="BtnDownloadOnly" Content="Download Only" Style="{StaticResource SecondaryButton}" Margin="0,0,10,0"/>
-                    <Button x:Name="BtnInstall" Content="Install Office" Style="{StaticResource PrimaryButton}"/>
+                                <TextBlock Text="Folder for Office files (optional)" Style="{StaticResource FieldLabel}"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="TxtSourcePath" Tag="Stream from Microsoft" AutomationProperties.Name="Folder for Office files"/>
+                                    <Button x:Name="BtnBrowseSource" Grid.Column="1" Content="Browse" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0"/>
+                                </Grid>
+                                <TextBlock Text="Download only saves to this folder. Install then reads from it, so you can install offline." Style="{StaticResource Hint}" Margin="0,5,0,18"/>
+
+                                <TextBlock Text="Company name (Office 2007 and 2010)" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="TxtCompanyName" AutomationProperties.Name="Company name"/>
+                            </StackPanel>
+                        </Grid>
+                    </ScrollViewer>
+                </TabItem>
+
+                <TabItem x:Name="TabXml" Header="Configuration file">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <DockPanel Margin="0,0,0,12">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button x:Name="BtnCopyXml" Content="Copy" Style="{StaticResource SecondaryButton}"/>
+                                <Button x:Name="BtnExportXml" Content="Save as" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0"/>
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource Hint}" VerticalAlignment="Center" Text="This is the file handed to Microsoft's setup. It updates as you change your choices."/>
+                        </DockPanel>
+                        <TextBox x:Name="TxtXmlPreview" Grid.Row="1" FontFamily="Cascadia Mono, Consolas" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap" BorderBrush="{DynamicResource Line}" Padding="12,10" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" AutomationProperties.Name="Configuration file"/>
+                    </Grid>
+                </TabItem>
+
+                <TabItem x:Name="TabLog" Header="Log">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <DockPanel Margin="0,0,0,12">
+                            <Button x:Name="BtnClearLog" DockPanel.Dock="Right" Content="Clear log" Style="{StaticResource SecondaryButton}"/>
+                            <TextBlock Style="{StaticResource Hint}" VerticalAlignment="Center" Text="Each step of the download and installation."/>
+                        </DockPanel>
+                        <TextBox x:Name="TxtLog" Grid.Row="1" Tag="Nothing has run yet. Steps appear here when you install or download." FontFamily="Cascadia Mono, Consolas" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" BorderBrush="{DynamicResource Line}" Padding="12,10" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Log"/>
+                    </Grid>
+                </TabItem>
+            </TabControl>
+        </Grid>
+
+        <!-- Summary -->
+        <Border Grid.Column="1" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1,0,0,0">
+            <Grid Margin="24,20,24,20">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <DockPanel Margin="0,0,0,16">
+                    <Button x:Name="BtnTheme" DockPanel.Dock="Right" Content="Light theme" Style="{StaticResource QuietButton}" Margin="0,0,-10,0"/>
+                    <Button x:Name="BtnReset" Content="Start over" Style="{StaticResource QuietButton}" HorizontalAlignment="Left" Margin="-10,0,0,0" ToolTip="Go back to the recommended setup: Office 2024, 64-bit, core apps"/>
+                </DockPanel>
+
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,0,-14,0" Padding="0,0,14,0">
+                    <StackPanel>
+                        <TextBlock x:Name="SumVersion" Text="Office 2024" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="28" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="SumEdition" Style="{StaticResource Hint}" FontSize="13" Margin="0,2,0,16"/>
+                        <WrapPanel x:Name="SumApps" Margin="0,0,0,14"/>
+                        <TextBlock x:Name="SumLanguages" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="SumAddOns" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                        <TextBlock x:Name="SumSupport" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource Warn}" Margin="0,16,0,0" Visibility="Collapsed"/>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <StackPanel Grid.Row="2" Margin="0,14,0,0">
+                    <StackPanel x:Name="AdminPanel" Visibility="Collapsed" Margin="0,0,0,14">
+                        <TextBlock Style="{StaticResource Hint}" Text="Installing needs administrator rights."/>
+                        <Button x:Name="BtnElevate" Content="Restart as administrator" Style="{StaticResource SecondaryButton}" Margin="0,8,0,0"/>
+                    </StackPanel>
+                    <TextBlock x:Name="TxtStatus" TextWrapping="Wrap" Margin="0,0,0,10" AutomationProperties.LiveSetting="Polite"/>
+                    <ProgressBar x:Name="Progress" Height="4" Visibility="Collapsed" BorderThickness="0" Background="{DynamicResource Line}" Foreground="{DynamicResource Ink}" Margin="0,0,0,12"/>
+                    <Button x:Name="BtnInstall" Content="Install Office 2024" Style="{StaticResource PrimaryButton}"/>
+                    <Button x:Name="BtnDownloadOnly" Content="Download only" Style="{StaticResource QuietButton}" Margin="0,6,0,0" ToolTip="Save the installation files without installing"/>
                 </StackPanel>
             </Grid>
         </Border>

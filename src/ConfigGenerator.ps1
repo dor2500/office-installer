@@ -77,6 +77,8 @@ function New-OfficeConfigurationXml {
     }
 
     foreach ($appId in ($ExcludedAppIds | Sort-Object -Unique)) {
+        # InfoPath is not a valid ExcludeApp ID after Office 2013
+        if ($appId -eq 'InfoPath' -and $Engine -ne 'ODT2013') { continue }
         if (-not [string]::IsNullOrWhiteSpace($appId)) {
             [void]$sb.AppendLine("      <ExcludeApp ID=`"$(ConvertTo-XmlEscaped $appId)`" />")
         }
@@ -103,7 +105,7 @@ function New-OfficeConfigurationXml {
 
     # Optional Proofing Tools (exclude MatchOS because ProofingTools expects explicit locale IDs)
     if ($IncludeProofingTools) {
-        $explicitLangs = $Languages | Where-Object { $_ -ne 'MatchOS' }
+        $explicitLangs = @($Languages | Where-Object { $_ -ne 'MatchOS' })
         if ($explicitLangs.Count -gt 0) {
             [void]$sb.AppendLine('    <Product ID="ProofingTools">')
             foreach ($lang in $explicitLangs) {
@@ -115,7 +117,8 @@ function New-OfficeConfigurationXml {
 
     [void]$sb.AppendLine('  </Add>')
 
-    if ($RemoveMsi) {
+    # The Office 2013 deployment tool predates RemoveMSI
+    if ($RemoveMsi -and $Engine -ne 'ODT2013') {
         [void]$sb.AppendLine('  <RemoveMSI />')
     }
 
@@ -159,7 +162,7 @@ function New-MsiConfigXml {
         [void]$sb.AppendLine("  <COMPANYNAME Value=`"$(ConvertTo-XmlEscaped $CompanyName)`" />")
     }
 
-    $explicitLangs = $Languages | Where-Object { $_ -ne 'MatchOS' }
+    $explicitLangs = @($Languages | Where-Object { $_ -ne 'MatchOS' })
     if ($explicitLangs.Count -gt 0) {
         [void]$sb.AppendLine('  <AddLanguage Id="match" ShellTransform="yes" />')
         foreach ($lang in $explicitLangs) {

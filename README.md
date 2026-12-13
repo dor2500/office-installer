@@ -1,53 +1,76 @@
-# Microsoft Office Custom Installer (2007 - 2024 & Microsoft 365)
+# Office Installer
 
-A PowerShell + WPF GUI tool to customize, download, and install Microsoft Office from **Office 2007 to Office 2024 and Microsoft 365**, with multi-language selection, per-app toggles, Visio/Project add-ons, and live XML preview.
+Choose a Microsoft Office version, the apps and the languages you want, and install it. Covers Office 2007 to 2024 and Microsoft 365, in one PowerShell window with nothing to set up first.
 
-## Quick Start (One-Line PowerShell IEX)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/apps-light.png">
+  <img alt="Office Installer with Office 2024 selected and Word, Excel, PowerPoint, Outlook and OneNote turned on" src="docs/screenshots/apps-dark.png">
+</picture>
 
-Open **PowerShell as Administrator** and run:
+## Run it
+
+Open **PowerShell as administrator** and paste:
 
 ```powershell
 irm https://raw.githubusercontent.com/dor2500/office-installer/main/install.ps1 | iex
 ```
 
-## Screenshots
+You need your own Office license or product key. This tool runs Microsoft's setup; it does not activate Office.
 
-### 1. Version, Apps & Languages
-![Version, Apps & Languages](docs/screenshots/tab1-version-apps-languages.png)
+## What you can choose
 
-### 2. Installation Options
-![Installation Options](docs/screenshots/tab2-installation-options.png)
+**Apps.** Each tile lights up in the app's colour when it will be installed. Only apps that ship with the chosen edition are shown, so Publisher does not appear for Office 2024, for example. Visio and Project can be added, and the list matches your license type (volume or retail).
 
-### 3. Live XML Preview & Deployment Log
-![Live XML Preview & Deployment Log](docs/screenshots/tab3-xml-preview-log.png)
+**Languages.** 30 languages plus "match Windows", with search. Pick which one Office opens in.
 
-## Features
+![Languages page with Hebrew and English selected](docs/screenshots/languages.png)
 
-- **All Major Office Versions (2007 – 2024 & M365)**:
-  - **Click-to-Run (Official Microsoft ODT)**: Microsoft 365, Office 2024 (LTSC/Retail), Office 2021, Office 2019, Office 2016, Office 2013
-  - **Legacy MSI (`config.xml`)**: Office 2010, Office 2007 (using your local ISO / extracted `setup.exe` path, since Microsoft no longer hosts public CDN downloads for 2007/2010)
-- **Multi-Language Picker**: Searchable list of 31 languages (including `he-il` עברית, `en-us`, `ar-sa`, `ru-ru`, `MatchOS`, etc.) + optional Proofing Tools
-- **Granular App Selection**: Choose exact apps — Word, Excel, PowerPoint, Outlook, OneNote, Access, Publisher, Teams, OneDrive, Skype for Business, Groove, InfoPath
-- **Add-ons & Companion Suites**: Install **Visio** and **Project** alongside Office
-- **Deployment Options**:
-  - 64-bit / 32-bit architecture
-  - Update channel selector (`Current`, `MonthlyEnterprise`, `SemiAnnual`, `PerpetualVL2024`, etc.)
-  - Silent or Full UI installation, `RemoveMSI`, optional MAK/Retail `PIDKEY`, Download-Only mode
-  - Live `configuration.xml` / `config.xml` preview, copy, and export
+**Options.** Silent install, removing older MSI versions, automatic updates, proofing tools, product key, and a folder for offline installation.
 
-## Project Structure
+![Options page](docs/screenshots/options.png)
 
-- `install.ps1` — Self-contained bundled script for `irm ... | iex`
-- `build.ps1` — Bundles `src/` into `install.ps1`
-- `src/OfficeCatalog.ps1` — Office versions, editions, apps, add-ons, and languages catalog
-- `src/ConfigGenerator.ps1` — ODT `configuration.xml` and Legacy MSI `config.xml` generator
-- `src/DeploymentEngine.ps1` — Official Microsoft ODT downloader/extractor and installer runner
-- `src/MainWindow.xaml` — WPF dark-mode Fluent UI
-- `src/GuiController.ps1` — UI bindings and background runspace execution
-- `tests/OfficeInstaller.Tests.ps1` — Automated verification tests
+**Configuration file.** See, copy or save the exact XML that Microsoft's setup receives.
 
-## Running Tests
+![Configuration file page](docs/screenshots/configuration-file.png)
+
+The panel on the right always shows what is about to be installed. If something is missing, it says what, and the install button waits. The window follows your Windows light or dark theme.
+
+![Installation in progress with the log open](docs/screenshots/installing.png)
+
+## Where the files come from
+
+| Version | Source |
+| --- | --- |
+| Microsoft 365, 2024, 2021, 2019, 2016 | Downloaded from Microsoft with the current Office Deployment Tool |
+| 2013 | Downloaded from Microsoft with the separate Office 2013 tool |
+| 2010 | Your own disc, ISO or folder. Service Pack 2 is downloaded from Microsoft and added |
+| 2007 | Your own disc, ISO or folder |
+
+Microsoft [no longer offers Office 2007 and 2010 for download](https://support.microsoft.com/office/install-office-2010-1b8f3c9b-bdd2-4a4f-8c88-aa756546529d), so those need a copy you already have. The installer looks for it by itself on discs, USB drives, and in Downloads, Desktop and Documents, and opens ISO files for you.
+
+![Office 2010 with the user's own copy found automatically](docs/screenshots/office-2010.png)
+
+Programs downloaded from Microsoft are checked for a valid Microsoft signature before they run.
+
+Versions marked "Support ended" no longer get security updates.
+
+## Project structure
+
+- `install.ps1`: the single file that `irm ... | iex` runs. Built, do not edit by hand
+- `build.ps1`: bundles `src/` into `install.ps1`
+- `src/OfficeCatalog.ps1`: versions, editions, apps, add-ons, channels and languages
+- `src/ConfigGenerator.ps1`: writes `configuration.xml` (2013 and later) and `config.xml` (2007 and 2010)
+- `src/DeploymentEngine.ps1`: downloads, checks and runs Microsoft's setup
+- `src/MainWindow.xaml`, `src/GuiController.ps1`: the window and its behaviour
+- `docs/capture-screenshots.ps1`: regenerates the pictures on this page
+
+## Build and test
 
 ```powershell
+.\build.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File .\tests\OfficeInstaller.Tests.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File .\tests\Gui.Tests.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File .\tests\Legacy.Tests.ps1
 ```
+
+The tests never install Office. `Gui.Tests.ps1` drives the real window, and `Legacy.Tests.ps1` runs the 2007/2010 path against a stand-in `setup.exe` inside a real ISO.
