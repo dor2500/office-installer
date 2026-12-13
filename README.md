@@ -10,6 +10,17 @@ Open **PowerShell as Administrator** and run:
 irm https://raw.githubusercontent.com/dor2500/office-installer/main/install.ps1 | iex
 ```
 
+## Screenshots
+
+### 1. Version, Apps & Languages
+![Version, Apps & Languages](docs/screenshots/tab1-version-apps-languages.png)
+
+### 2. Installation Options
+![Installation Options](docs/screenshots/tab2-installation-options.png)
+
+### 3. Live XML Preview & Deployment Log
+![Live XML Preview & Deployment Log](docs/screenshots/tab3-xml-preview-log.png)
+
 ## Features
 
 - **All Major Office Versions (2007 – 2024 & M365)**:
