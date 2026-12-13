@@ -1,0 +1,6 @@
+*.log
+*.tmp
+officedeploymenttool*.exe
+setup.exe
+configuration.xml
+config.xml
